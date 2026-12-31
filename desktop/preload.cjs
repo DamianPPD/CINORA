@@ -8,6 +8,8 @@ addEventListener('drop', (e) => {
   if (paths.length) receiveFiles?.(() => call('drop', paths));
 });
 contextBridge.exposeInMainWorld('cinora', {
+  systemLanguage: process.argv.includes('--cinora-locale=pl') ? 'pl' : 'en',
+  setLanguage: (code) => call('language', code),
   report: (p) => call('report', p),
   organize: (path, args) => call('organize', path, args),
   onMove: (fn) => ipcRenderer.on('file-progress', (_, pct) => fn(pct)),

@@ -24,7 +24,7 @@ function settingsNavigation(tab) {
     about: 'info',
   };
   return (
-    '<div role="navigation" class="setNav" aria-label="Sekcje ustawień">' +
+    `<div role="navigation" class="setNav" aria-label="${uiText('Sekcje ustawień')}">` +
     Object.entries(settingsTabs)
       .map(
         ([k, v]) =>
@@ -37,7 +37,9 @@ function settingsNavigation(tab) {
 function keycaps(str) {
   return str
     .split(' ')
-    .map((label) => (label === '/' && str.length > 1 ? '<i>lub</i>' : '<kbd>' + esc(label) + '</kbd>'))
+    .map((label) =>
+      label === '/' && str.length > 1 ? `<i>${uiText('lub')}</i>` : '<kbd>' + esc(label) + '</kbd>',
+    )
     .join(str.includes('Ctrl') ? '<i>+</i>' : '');
 }
 function helpCard(title, symbol, items) {
@@ -45,44 +47,54 @@ function helpCard(title, symbol, items) {
 }
 function aboutCinora() {
   const history = [
-    ['0.6.5', 'Nowy układ produkcji i parametrów, własne kolumny, panoramy kolekcji i kinowe ilustracje.'],
-    ['0.6.4', 'Kreator nazw, foldery docelowe, podgląd zmian, odświeżone ustawienia i karta serialu.'],
-    ['0.6.3', 'Organizacja i podpinanie plików, raport importu, dźwięk, filtry, statystyki, druk i eksport.'],
-    ['0.6.2', 'Odświeżone statystyki, tło karty filmu i zapis samej okładki obok filmu.'],
-    ['0.6.1', 'Nowe karty tytułów, baza SQLite, zapamiętywanie okna i przeglądanie kolekcji.'],
-    ['0.6.0', 'Aplikacja Windows, dwa układy karty filmu i obsługa lokalnych grafik.'],
-    ['0.5.0', 'Parametry nagrań, nowe ustawienia, filtry techniczne i skróty.'],
-    ['0.4.3', 'Kolekcje, statystyki, słowniki i układ kolumn.'],
-    ['0.4.2', 'Widok okładek, edytor i losowanie kadrów.'],
-    ['0.4.1', 'Panel szczegółów i nawigacja po odcinkach.'],
+    ['0.6.6', uiText('Angielski interfejs i niezależny wybór języka danych z TMDB.')],
+    [
+      '0.6.5',
+      uiText('Nowy układ produkcji i parametrów, własne kolumny, panoramy kolekcji i kinowe ilustracje.'),
+    ],
+    [
+      '0.6.4',
+      uiText('Kreator nazw, foldery docelowe, podgląd zmian, odświeżone ustawienia i karta serialu.'),
+    ],
+    [
+      '0.6.3',
+      uiText('Organizacja i podpinanie plików, raport importu, dźwięk, filtry, statystyki, druk i eksport.'),
+    ],
+    ['0.6.2', uiText('Odświeżone statystyki, tło karty filmu i zapis samej okładki obok filmu.')],
+    ['0.6.1', uiText('Nowe karty tytułów, baza SQLite, zapamiętywanie okna i przeglądanie kolekcji.')],
+    ['0.6.0', uiText('Aplikacja Windows, dwa układy karty filmu i obsługa lokalnych grafik.')],
+    ['0.5.0', uiText('Parametry nagrań, nowe ustawienia, filtry techniczne i skróty.')],
+    ['0.4.3', uiText('Kolekcje, statystyki, słowniki i układ kolumn.')],
+    ['0.4.2', uiText('Widok okładek, edytor i losowanie kadrów.')],
+    ['0.4.1', uiText('Panel szczegółów i nawigacja po odcinkach.')],
   ];
   return `<div class="cinoraAbout">
- <div class="aboutBrand"><img src="assets/images/mark.svg" alt=""><div><div class="wordmark">CINORA <small>0.6.5</small></div><div>Biblioteka filmów i seriali</div></div><span aria-hidden="true" class="cinArt projector"></span></div><div class="makers"><div><button class="ppd" aria-label="Wybierz własną ikonę" title="Wybierz własną ikonę"></button><b>DamianPPD</b><small>Pomysł, projekt i rozwój</small></div><em>×</em><div><i class="astra"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M32 2 38 25 60 32 38 38 32 62 26 38 4 32 26 25Z"/><path fill="var(--surface63)" d="m32 20 4 9 8 3-8 3-4 9-4-9-8-3 8-3Z"/><ellipse cx="32" cy="32" rx="33" ry="12" transform="rotate(-42 32 32)" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></i><b>ASTRA</b><small>Programowanie i wsparcie AI</small></div></div>
- <h3>Skróty klawiszowe</h3>
+ <div class="aboutBrand"><img src="assets/images/mark.svg" alt=""><div><div class="wordmark">CINORA <small>0.6.6</small></div><div>${uiText('Biblioteka filmów i seriali')}</div></div><span aria-hidden="true" class="cinArt projector"></span></div><div class="makers"><div><button class="ppd" aria-label="${uiText('Wybierz własną ikonę')}" title="${uiText('Wybierz własną ikonę')}"></button><b>DamianPPD</b><small>${uiText('Pomysł, projekt i rozwój')}</small></div><em>×</em><div><i class="astra"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M32 2 38 25 60 32 38 38 32 62 26 38 4 32 26 25Z"/><path fill="var(--surface63)" d="m32 20 4 9 8 3-8 3-4 9-4-9-8-3 8-3Z"/><ellipse cx="32" cy="32" rx="33" ry="12" transform="rotate(-42 32 32)" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></i><b>ASTRA</b><small>${uiText('Programowanie i wsparcie AI')}</small></div></div>
+ <h3>${uiText('Skróty klawiszowe')}</h3>
  <div class="keyPairs">
- ${helpCard('Biblioteka', 'library', [
-   ['Szukaj', '/'],
-   ['Wybierz tytuł', '↑ ↓'],
-   ['Odtwórz', 'Enter'],
-   ['Zamknij panel', 'Esc'],
-   ['Otwórz bibliotekę', 'Ctrl O'],
-   ['Zapisz', 'Ctrl S'],
-   ['Zapisz jako…', 'Ctrl Shift S'],
+ ${helpCard(uiText('Biblioteka'), 'library', [
+   [uiText('Szukaj'), '/'],
+   [uiText('Wybierz tytuł'), '↑ ↓'],
+   [uiText('Odtwórz'), 'Enter'],
+   [uiText('Zamknij panel'), 'Esc'],
+   [uiText('Otwórz bibliotekę'), 'Ctrl O'],
+   [uiText('Zapisz'), 'Ctrl S'],
+   [uiText('Zapisz jako…'), 'Ctrl Shift S'],
  ])}
- ${helpCard('Odtwarzacz', 'play', [
-   ['Odtwórz lub wstrzymaj', 'Spacja / K'],
-   ['Głośność', '↑ ↓'],
-   ['Przewiń o 10 s', '← →'],
-   ['Wycisz', 'M'],
-   ['Pełny ekran', 'F'],
-   ['Proporcje obrazu', 'A'],
-   ['Zamknij odtwarzacz', 'Esc'],
+ ${helpCard(uiText('Odtwarzacz'), 'play', [
+   [uiText('Odtwórz lub wstrzymaj'), uiText('Spacja / K')],
+   [uiText('Głośność'), '↑ ↓'],
+   [uiText('Przewiń o 10 s'), '← →'],
+   [uiText('Wycisz'), 'M'],
+   [uiText('Pełny ekran'), 'F'],
+   [uiText('Proporcje obrazu'), 'A'],
+   [uiText('Zamknij odtwarzacz'), 'Esc'],
  ])}
  </div>
- <details class="moreAbout"><summary>${icon('clock')}Historia zmian${icon('down')}</summary>
+ <details class="moreAbout"><summary>${icon('clock')}${uiText('Historia zmian')}${icon('down')}</summary>
  ${history.map(([v, txt]) => '<div class="historyLine"><b>' + v + '</b>' + txt + '</div>').join('')}</details>
- <details class="moreAbout"><summary>${icon('info')}Źródła i licencje${icon('down')}</summary>
- <p><a href="assets/fonts/OFL.txt" target="_blank" rel="noopener">Inter · OFL</a>　<a href="assets/MediaInfo-LICENSE.txt" target="_blank" rel="noopener">MediaInfo.js · BSD</a></p><p>Lucide · ISC / MIT　 flag-icons · MIT　 Mapa · Natural Earth　 SheetJS · Apache-2.0<br>Opcjonalny FFmpeg 6.1.1 • eugeneware/ffmpeg-static (GPL). Szczegóły w START.txt.</p>${tmdbCredit()}</details></div>`;
+ <details class="moreAbout"><summary>${icon('info')}${uiText('Źródła i licencje')}${icon('down')}</summary>
+ <p><a href="assets/fonts/OFL.txt" target="_blank" rel="noopener">Inter · OFL</a>　<a href="assets/MediaInfo-LICENSE.txt" target="_blank" rel="noopener">MediaInfo.js · BSD</a></p><p>${uiText('Lucide · ISC / MIT　 flag-icons · MIT　 Mapa · Natural Earth　 SheetJS · Apache-2.0')}<br>${uiText('Opcjonalny FFmpeg 6.1.1 • eugeneware/ffmpeg-static (GPL). Szczegóły w START.txt.')}</p>${tmdbCredit()}</details></div>`;
 }
 function setupSettingsPage(tab) {
   const selected = box.querySelector('.setNav [aria-pressed=true]');
@@ -97,13 +109,13 @@ function setupSettingsPage(tab) {
       };
 }
 let technicalFilter = {};
-const fileFacetNames = {
-  mediaType: 'Typ',
-  quality: 'Jakość',
+const fileFacetNames = uiLabels(() => ({
+  mediaType: uiText('Typ'),
+  quality: uiText('Jakość'),
   format: 'Format',
-  codec: 'Kodek wideo',
-  soundCodec: 'Kodek audio',
-};
+  codec: uiText('Kodek wideo'),
+  soundCodec: uiText('Kodek audio'),
+}));
 function hasTechnicalFilter() {
   return Object.values(technicalFilter).some(Boolean);
 }
@@ -119,19 +131,21 @@ function fileMatches(c) {
 function filterTags() {
   const { min, max, scope, unit } = sizeFilter;
   const labels = {
-    genre: genre.split('|').join(' / '),
-    country: countryFilter,
+    genre: genre.split('|').map(term).join(' / '),
+    country: term(countryFilter),
     state: stateLabels[progressFilter],
-    audio: versionFilter === 'unknown' ? 'Bez wersji' : versionFilter,
+    audio: versionFilter === 'unknown' ? uiText('Bez wersji') : term(versionFilter),
     folder: folderFilter,
     ...technicalFilter,
-    yearFrom: technicalFilter.yearFrom && 'Od ' + technicalFilter.yearFrom,
-    yearTo: technicalFilter.yearTo && 'Do ' + technicalFilter.yearTo,
-    rating: technicalFilter.rating && '★ od ' + technicalFilter.rating,
-    source: technicalFilter.source ? (technicalFilter.source === 'local' ? 'Z dysku' : 'Demo') : '',
+    mediaType: term(technicalFilter.mediaType),
+    quality: term(technicalFilter.quality),
+    yearFrom: technicalFilter.yearFrom && `${uiText('Od')} ` + technicalFilter.yearFrom,
+    yearTo: technicalFilter.yearTo && `${uiText('Do')} ` + technicalFilter.yearTo,
+    rating: technicalFilter.rating && '★ ' + uiText('od') + ' ' + technicalFilter.rating,
+    source: technicalFilter.source ? (technicalFilter.source === 'local' ? uiText('Z dysku') : 'Demo') : '',
     size: bytesTest()
-      ? (scope === 'episode' ? 'Odcinek · ' : '') +
-        (min && max ? min + ' – ' + max : min ? 'od ' + min : 'do ' + max) +
+      ? (scope === 'episode' ? `${uiText('Odcinek ·')} ` : '') +
+        (min && max ? min + ' – ' + max : min ? `${uiText('od')} ` + min : `${uiText('do')} ` + max) +
         ' ' +
         unit
       : '',
@@ -140,7 +154,7 @@ function filterTags() {
     .filter(([, v]) => v)
     .map(
       ([k, v]) =>
-        `<button data-act="unfilter:${k}" title="Usuń filtr · ${esc(v)}"><span>${esc(v)}</span>${icon('close')}</button>`,
+        `<button data-act="unfilter:${k}" title="${uiText('Usuń filtr ·')} ${esc(v)}"><span>${esc(v)}</span>${icon('close')}</button>`,
     )
     .join('');
 }
@@ -230,16 +244,16 @@ function bindAvatar() {
         const url = canvas.toDataURL('image/webp', 0.94);
         localStorage.setItem(key, url);
         set(url);
-        toast('Ikona zapisana na tym komputerze');
+        toast(uiText('Ikona zapisana na tym komputerze'));
       } catch {
-        toast('Wybierz JPG, PNG lub WebP do 10 MB.');
+        toast(uiText('Wybierz JPG, PNG lub WebP do 10 MB.'));
       }
     };
     file.click();
   };
   b.oncontextmenu = (e) => {
     e.preventDefault();
-    if (localStorage.getItem(key) && confirm('Przywrócić oryginalne logo DamianPPD?')) {
+    if (localStorage.getItem(key) && confirm(uiText('Przywrócić oryginalne logo DamianPPD?'))) {
       localStorage.removeItem(key);
       set('');
     }

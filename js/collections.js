@@ -33,12 +33,17 @@ function scoreHint(m) {
   if (m.scoreSource === 'TMDB')
     return (
       'TMDB · ' +
-      m.score +
+      numericLabel(m.score) +
       ' / 10' +
-      (m.votes ? ' · ' + Number(m.votes).toLocaleString('pl-PL') + ' głosów' : '')
+      (m.votes ? ' · ' + Number(m.votes).toLocaleString(uiLocale()) + ` ${uiText('głosów')}` : '')
     );
   return (
-    (m.scoreSource || (!m.file ? 'Ocena demonstracyjna' : 'Ocena w katalogu')) + ' · ' + m.score + ' / 10'
+    (m.scoreSource === 'Ręcznie'
+      ? uiText('Ręcznie')
+      : m.scoreSource || (!m.file ? uiText('Ocena demonstracyjna') : uiText('Ocena w katalogu'))) +
+    ' · ' +
+    numericLabel(m.score) +
+    ' / 10'
   );
 }
 function extraCell(m, k) {
@@ -53,14 +58,16 @@ function extraCell(m, k) {
     return (
       '<span title="' +
       (m.file ? '' : 'Demo · ') +
-      (m.children ? 'Łącznie · ' : '') +
-      n.toLocaleString('pl-PL') +
+      (m.children ? `${uiText('Łącznie ·')} ` : '') +
+      n.toLocaleString(uiLocale()) +
       ' B">' +
       formatBytes(n) +
       '</span>'
     );
   }
   let v = value(m, k);
+  if (k === 'language') v = term(v);
+  if (k === 'aspect') v = numericLabel(v);
   return v ? '<span title="' + esc(v) + '">' + esc(v) + '</span>' : '—';
 }
 function validateCollections(state) {
@@ -85,7 +92,7 @@ function validateCollections(state) {
       ) ||
       new Set(Object.values(c.entries)).size !== Object.keys(c.entries).length
     )
-      throw Error('Nieprawidłowe dane kolekcji.');
+      throw Error(uiText('Nieprawidłowe dane kolekcji.'));
     ids.add(c.id);
   }
 }
@@ -142,7 +149,7 @@ function syncCollection() {
   for (const b of document.querySelectorAll('.viewSwitch button'))
     b.setAttribute('aria-pressed', String(b.dataset.act === 'layout:' + db.layout));
   $('#collectionLine').innerHTML = c
-    ? `<div class="inGroup" style="--ink:${c.color}">${collectionBanner(c)}${sort ? button('sequence', '', 'Przywróć kolejność', 'textbtn', true) : ''}<span class="spacer"></span>${button('manage:' + c.id, 'edit', 'Edytuj kolejność', 'textbtn')}${button('groups', 'close', 'Wróć do kolekcji', 'textbtn')}</div>${groupNotes(c)}`
+    ? `<div class="inGroup" style="--ink:${c.color}">${collectionBanner(c)}${sort ? button('sequence', '', uiText('Przywróć kolejność'), 'textbtn', true) : ''}<span class="spacer"></span>${button('manage:' + c.id, 'edit', uiText('Edytuj kolejność'), 'textbtn')}${button('groups', 'close', uiText('Wróć do kolekcji'), 'textbtn')}</div>${groupNotes(c)}`
     : '';
 }
 function collection(id = '') {
@@ -165,12 +172,12 @@ function numberConflict(c, n) {
   const uid = Object.keys(c.entries).find((k) => c.entries[k] === n),
     m = pool.find((x) => x.uid === uid);
   return !Number.isInteger(n) || n < 1 || n > 9999999
-    ? 'Wpisz numer od 1 do 9999999.'
-    : 'Pozycję ' +
+    ? uiText('Wpisz numer od 1 do 9999999.')
+    : `${uiText('Pozycję')} ` +
         n +
-        ' w „' +
+        ` ${uiText('w „')}` +
         c.name +
-        '” zajmuje już „' +
+        uiText('” zajmuje już „') +
         (m?.title || uid) +
         '”' +
         (m?.year ? ' (' + m.year + ')' : '') +
@@ -209,16 +216,16 @@ function manage(id, suggest) {
           !/[[(](19|20)\d\d[)\]]/.test(s),
       ),
   );
-  modal(`<div class="inside manager"><h2>${existing ? 'Edytuj kolekcję' : 'Nowa kolekcja'}</h2>
-  <form id="groupForm"><section class="groupLeft"><h3>${icon('posters')} Dane kolekcji</h3><div class="groupNames">${field('groupName', 'Nazwa', c.name, 'required placeholder="np. Uniwersum DC"')}${field('tag', 'Skrót', c.tag, 'placeholder="DC"')}</div>
+  modal(`<div class="inside manager"><h2>${existing ? uiText('Edytuj kolekcję') : uiText('Nowa kolekcja')}</h2>
+  <form id="groupForm"><section class="groupLeft"><h3>${icon('posters')} ${uiText('Dane kolekcji')}</h3><div class="groupNames">${field('groupName', uiText('Nazwa'), c.name, `required placeholder="${uiText('np. Uniwersum DC')}"`)}${field('tag', uiText('Skrót'), c.tag, 'placeholder="DC"')}</div>
   <div id="groupPreview"></div><div class="groupStyle">
-  <div>${colors.map((v) => `<button type="button" data-color="${v}" style="--dot:${v}" aria-label="Kolor ${v}"></button>`).join('')}<input type="color" aria-label="Własny kolor" value="${c.color}"></div></div>
-  ${folders.length ? selectField('fromFolder', 'Dodaj tytuły z folderu', '', samePairs(folders), 'Wybierz folder…') : ''}
-  <details class="fold noteEdit" ${c.note ? 'open' : ''}><summary>Notatki</summary><textarea name="note" maxlength="16000" rows="3" placeholder="[ ] Znaleźć wydanie 4K&#10;Wklej link albo dopisz własną uwagę">${esc(c.note)}</textarea><button type="button" class="textbtn" id="addCheck">+ Pole do odhaczania</button></details>
-  </section><section class="groupRight"><h3>${lc('list-ordered')} Kolejność oglądania <b id="groupCount"></b></h3><div id="members"></div>
-  <input type="search" id="memberSearch" placeholder="Wyszukaj tytuł lub ID do dodania" aria-label="Wyszukaj tytuł do dodania">
+  <div>${colors.map((v) => `<button type="button" data-color="${v}" style="--dot:${v}" aria-label="${uiText('Kolor')} ${v}"></button>`).join('')}<input type="color" aria-label="${uiText('Własny kolor')}" value="${c.color}"></div></div>
+  ${folders.length ? selectField('fromFolder', uiText('Dodaj tytuły z folderu'), '', samePairs(folders), uiText('Wybierz folder…')) : ''}
+  <details class="fold noteEdit" ${c.note ? 'open' : ''}><summary>${uiText('Notatki')}</summary><textarea name="note" maxlength="16000" rows="3" placeholder="${uiText('[ ] Znaleźć wydanie 4K&#10;Wklej link albo dopisz własną uwagę')}">${esc(c.note)}</textarea><button type="button" class="textbtn" id="addCheck">${uiText('+ Pole do odhaczania')}</button></details>
+  </section><section class="groupRight"><h3>${lc('list-ordered')} ${uiText('Kolejność oglądania')} <b id="groupCount"></b></h3><div id="members"></div>
+  <input type="search" id="memberSearch" placeholder="${uiText('Wyszukaj tytuł lub ID do dodania')}" aria-label="${uiText('Wyszukaj tytuł do dodania')}">
   <div id="candidates"></div></section><p class="error" role="alert"></p>
-  <div class="actions">${existing ? '<button type="button" id="deleteGroup" class="btn" title="Usuń kolekcję">' + icon('remove') + ' Usuń kolekcję</button>' : ''}<button type="button" data-act="groups" class="btn">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div></form></div>`);
+  <div class="actions">${existing ? `<button type="button" id="deleteGroup" class="btn" title="${uiText('Usuń kolekcję')}">` + icon('remove') + ` ${uiText('Usuń kolekcję')}</button>` : ''}<button type="button" data-act="groups" class="btn">${uiText('Anuluj')}</button><button type="submit" class="btn primary">${uiText('Zapisz')}</button></div></form></div>`);
   const form = $('#groupForm'),
     f = form.elements;
   f.tag.maxLength = 10;
@@ -247,7 +254,7 @@ function manage(id, suggest) {
           (m) =>
             `<button type="button" data-add="${m.uid}">${memberCover(m)}<strong>${esc(m.title)}</strong><small>${esc(m.year)} · ${m.uid}</small>${icon('plus')}</button>`,
         )
-        .join('') || '<p class="hint">Brak pasujących tytułów.</p>';
+        .join('') || `<p class="hint">${uiText('Brak pasujących tytułów.')}</p>`;
   }
   const ordered = () => Object.keys(c.entries).sort((a, b) => c.entries[a] - c.entries[b]);
   function members() {
@@ -256,9 +263,9 @@ function manage(id, suggest) {
       ordered()
         .map((uid, i, arr) => {
           const m = titles.get(uid);
-          return `<div draggable="true" data-uid="${uid}"><span class="dragHandle" title="Przeciągnij">⠿</span><input type="number" aria-label="Pozycja ${uid}" value="${c.entries[uid]}" min="1" max="9999999" required>${memberCover(m)}<strong>${esc(m?.title || uid)}</strong><small>${esc(m?.year)}</small>${['up', 'down', 'close'].map((k, j) => `<button type="button" title="${['Przenieś wyżej', 'Przenieś niżej', 'Odłącz'][j]}" data-shift="${j - 1}" ${(j === 0 && !i) || (j === 1 && i === arr.length - 1) ? 'disabled' : ''}>${icon(k)}</button>`).join('')}</div>`;
+          return `<div draggable="true" data-uid="${uid}"><span class="dragHandle" title="${uiText('Przeciągnij')}">⠿</span><input type="number" aria-label="${uiText('Pozycja')} ${uid}" value="${c.entries[uid]}" min="1" max="9999999" required>${memberCover(m)}<strong>${esc(m?.title || uid)}</strong><small>${esc(m?.year)}</small>${['up', 'down', 'close'].map((k, j) => `<button type="button" title="${[uiText('Przenieś wyżej'), uiText('Przenieś niżej'), uiText('Odłącz')][j]}" data-shift="${j - 1}" ${(j === 0 && !i) || (j === 1 && i === arr.length - 1) ? 'disabled' : ''}>${icon(k)}</button>`).join('')}</div>`;
         })
-        .join('') || '<p class="hint">Dodaj tytuły poniżej. Numer możesz wpisać ręcznie.</p>';
+        .join('') || `<p class="hint">${uiText('Dodaj tytuły poniżej. Numer możesz wpisać ręcznie.')}</p>`;
     candidates();
   }
   $('#members').oninput = (e) => {
@@ -307,7 +314,10 @@ function manage(id, suggest) {
   };
   if (existing)
     $('#deleteGroup').onclick = () => {
-      if (!confirm('Usunąć kolekcję „' + c.name + '”? Wszystkie tytuły pozostaną w bibliotece.')) return;
+      if (
+        !confirm(uiText('Usunąć kolekcję „') + c.name + uiText('”? Wszystkie tytuły pozostaną w bibliotece.'))
+      )
+        return;
       db.collections = db.collections.filter((g) => g.id !== id);
       if (collectionId === id) collectionId = '';
       save();
@@ -320,7 +330,7 @@ function manage(id, suggest) {
     c.tag = f.tag.value.trim();
     c.note = f.note.value.trim();
     if (!c.name || db.collections.some((g) => g.id !== id && norm(g.name) === norm(c.name)))
-      return ($('.manager .error').textContent = 'Wpisz unikalną nazwę.');
+      return ($('.manager .error').textContent = uiText('Wpisz unikalną nazwę.'));
     if (new Set(Object.values(c.entries)).size !== Object.keys(c.entries).length)
       return ($('.manager .error').textContent = numberConflict(
         c,
@@ -349,9 +359,13 @@ Object.assign(extraActions, {
   },
   copyFolder: async () => {
     let path = target(detail).folder;
-    if (!path) return toast('Dodaj pliki przez „Wybierz folder”, aby zapamiętać ścieżkę.');
+    if (!path) return toast(uiText('Dodaj pliki przez „Wybierz folder”, aby zapamiętać ścieżkę.'));
     const prefix = !desktop && db.folderBase ? db.folderBase.replace(/[\\/]+$/, '') + '\\' : '';
     await navigator.clipboard.writeText(prefix + path.replaceAll('/', '\\'));
-    toast(prefix || desktop ? 'Skopiowano ścieżkę do Eksploratora' : 'Skopiowano względną ścieżkę folderu');
+    toast(
+      prefix || desktop
+        ? uiText('Skopiowano ścieżkę do Eksploratora')
+        : uiText('Skopiowano względną ścieżkę folderu'),
+    );
   },
 });

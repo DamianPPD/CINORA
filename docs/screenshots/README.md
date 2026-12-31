@@ -4,6 +4,10 @@
 
 Zrzuty pokazują bibliotekę przykładową. Kliknij obraz, aby otworzyć go w pełnym rozmiarze.
 
+## English interface
+
+[Library](Library-EN.png) · [Movie details](Movie-EN.png) · [Language settings](Settings-EN.png) · [English guide](../../README.en.md)
+
 ## Karta filmu w ciemnym motywie
 
 Okładka, postęp seansu, obsada, kadry i parametry nagrania.

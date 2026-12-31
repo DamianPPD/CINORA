@@ -98,7 +98,7 @@ app.once('web-contents-created', (_, web) => {
       await ev("settings('appearance');$('[data-intensity=\"100\"]').click();settings('about')");
       await check(
         'about',
-        "!!$('.aboutBrand .projector').offsetWidth&&!$('.dedication')&&$('.aboutBrand').textContent.includes('0.6.5')",
+        "!!$('.aboutBrand .projector').offsetWidth&&!$('.dedication')&&$('.aboutBrand').textContent.includes('0.6.6')",
       );
       if (process.env.CINORA_SHOTS) await size(1440, 990);
       await shot('O-programie');
@@ -187,4 +187,5 @@ app.once('web-contents-created', (_, web) => {
     }
   });
 });
+process.env.CINORA_TEST_LOCALE = 'pl';
 require('../desktop/main.cjs');

@@ -8,7 +8,7 @@ function formatBytes(n) {
     n /= 1024;
     i++;
   }
-  return n.toLocaleString('pl-PL', { maximumFractionDigits: i ? 2 : 0 }) + ' ' + units[i];
+  return n.toLocaleString(uiLocale(), { maximumFractionDigits: i ? 2 : 0 }) + ' ' + units[i];
 }
 let sizeFilter = { min: '', max: '', unit: 'GB', scope: 'total' };
 const numPL = (v) => Number(String(v).replace(',', '.'));
@@ -41,14 +41,14 @@ function bytesTest() {
 }
 function sizeFields() {
   const { min, max, unit, scope } = sizeFilter;
-  return `<fieldset class="sizeFields"><legend>Rozmiar pliku</legend><div class="pair">
- <label>Od<input inputmode="decimal" name="min" value="${esc(min)}" placeholder="0"></label>
- <label>Do<input inputmode="decimal" name="max" value="${esc(max)}" placeholder="Bez limitu"></label>
- <label>Jednostka<select name="unit">${units
+  return `<fieldset class="sizeFields"><legend>${uiText('Rozmiar pliku')}</legend><div class="pair">
+ <label>${uiText('Od')}<input inputmode="decimal" name="min" value="${esc(min)}" placeholder="0"></label>
+ <label>${uiText('Do')}<input inputmode="decimal" name="max" value="${esc(max)}" placeholder="${uiText('Bez limitu')}"></label>
+ <label>${uiText('Jednostka')}<select name="unit">${units
    .slice(1)
    .map((u) => `<option ${unit === u ? 'selected' : ''}>${u}</option>`)
    .join('')}</select></label></div>
- <label>Rozmiar serialu<select name="scope"><option value="total">Suma wszystkich odcinków</option><option value="episode" ${scope === 'episode' ? 'selected' : ''}>Pojedynczy odcinek</option></select></label><div class="rangeError" role="alert"></div></fieldset>`;
+ <label>${uiText('Rozmiar serialu')}<select name="scope"><option value="total">${uiText('Suma wszystkich odcinków')}</option><option value="episode" ${scope === 'episode' ? 'selected' : ''}>${uiText('Pojedynczy odcinek')}</option></select></label><div class="rangeError" role="alert"></div></fieldset>`;
 }
 function getSizeFields(fd) {
   let next = Object.fromEntries(['min', 'max', 'unit', 'scope'].map((k) => [k, fd.get(k).trim()]));
@@ -56,7 +56,7 @@ function getSizeFields(fd) {
     [next.min, next.max].some((x) => x && !/^\d+([.,]\d+)?$/.test(x)) ||
     (next.min && next.max && numPL(next.min) > numPL(next.max))
   ) {
-    $('.rangeError').textContent = 'Wpisz poprawny zakres, np. od 0,5 do 4 GB.';
+    $('.rangeError').textContent = uiText('Wpisz poprawny zakres, np. od 0,5 do 4 GB.');
     return false;
   }
   sizeFilter = next;
@@ -114,7 +114,7 @@ function columnSettings() {
   return [false, true]
     .map(
       (tech) =>
-        `<fieldset><legend>${tech ? 'Dane techniczne' : 'Dane tytułu'}</legend><div class="chooseCols">${allCols
+        `<fieldset><legend>${tech ? uiText('Dane techniczne') : uiText('Dane tytułu')}</legend><div class="chooseCols">${allCols
           .slice()
           .sort(([a], [b]) => db.columnOrder.indexOf(a) - db.columnOrder.indexOf(b))
           .filter(([id]) => technicalKeys.includes(id) === tech)
@@ -278,13 +278,13 @@ const fileData = (m, k) => {
       m.quality ||
       ''
     );
-  if (k === 'fps') return m.fps ? Number(m.fps).toLocaleString('pl-PL', { maximumFractionDigits: 3 }) : '';
+  if (k === 'fps') return m.fps ? Number(m.fps).toLocaleString(uiLocale(), { maximumFractionDigits: 3 }) : '';
   return m[k] || '';
 };
 function tech(m, k) {
   if (!m.children) return fileData(m, k);
   const set = new Set(m.children.map((x) => fileData(x, k)));
-  return set.size > 1 ? 'Różne' : [...set][0];
+  return set.size > 1 ? uiText('Różne') : [...set][0];
 }
 
 async function analyzeTracks(m) {
@@ -349,6 +349,11 @@ function rootNeedle43(m, needle) {
         m.folder,
         genresOf(m).join(' '),
         typeName(m),
+        term(typeName(m)),
+        term(m.country),
+        term(m.audio),
+        term(m.language),
+        genresOf(m).map(term).join(' '),
         ...groupsOf(m).map((c) => c.name),
       ].join(' '),
     ).includes(needle)

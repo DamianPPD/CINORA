@@ -24,8 +24,8 @@ systemStyle.addEventListener('change', () => {
 setTheme(themeChoice);
 function appearance() {
   return `<div class="themePicks">${[
-    ['dark', 'Ciemny', 'Plakat i karty z danymi'],
-    ['light', 'Jasny', 'Panorama i poziome kadry'],
+    ['dark', uiText('Ciemny'), uiText('Plakat i karty z danymi')],
+    ['light', uiText('Jasny'), uiText('Panorama i poziome kadry')],
   ]
     .map(
       ([id, title, sub]) => `
@@ -33,8 +33,8 @@ function appearance() {
    <strong>${title}</strong><small>${sub}</small></button>`,
     )
     .join('')}</div>
-   <button class="btn" data-theme-choice="system" aria-pressed="${themeChoice === 'system'}">Zgodny z motywem Windows</button>
-   <p class="hint">Wybrany styl obejmuje wszystkie widoki. Przeciągnij krawędź panelu filmu, aby dopasować szerokość. Dwuklik przywraca domyślną.</p>
+   <button class="btn" data-theme-choice="system" aria-pressed="${themeChoice === 'system'}">${uiText('Zgodny z motywem Windows')}</button>
+   <p class="hint">${uiText('Wybrany styl obejmuje wszystkie widoki. Przeciągnij krawędź panelu filmu, aby dopasować szerokość. Dwuklik przywraca domyślną.')}</p>
    ${illustrationSettings()}`;
 }
 document.addEventListener('click', (e) => {
@@ -44,24 +44,25 @@ document.addEventListener('click', (e) => {
 const card = (act, ic, title, body, label) =>
   `<section class="taskCard">${icon(ic)}<div><strong>${title}</strong><p>${body}</p></div>${button(act, '', label, 'btn', true)}</section>`;
 function libraryCards() {
-  return `<p class="hint">CINORA zapisuje zmiany automatycznie w lokalnej bazie SQLite. Plik .cinora to osobna kopia biblioteki.</p><div class="actionCards">
-   ${card('printList', 'lcprinter', 'Druk i eksport', 'Wydruk, PDF lub arkusz Excel.', 'Otwórz')}
-   ${card('save', 'save', 'Zapisz bibliotekę', 'Dane, kolekcje, okładki i kadry w pliku .cinora. Filmy pozostają na dysku.', 'Zapisz')}
-   ${card('saveas', 'save', 'Zapisz jako…', 'Wybierz inną nazwę lub lokalizację pliku biblioteki.', 'Zapisz jako…')}
-   ${card('open', 'folder', 'Otwórz bibliotekę', 'Wczytaj zapisany katalog, również z wersji 0.5.0.', 'Otwórz plik')}
-   ${card('relink', 'rew', 'Filmy po zmianie folderu', 'Po zmianie dysku lub imporcie wskaż folder. Dopasujemy pliki po nazwie i rozmiarze bez dodawania nowych.', 'Znajdź pliki')}
-   ${card('fresh', 'plus', 'Nowa biblioteka', 'Zacznij od pustego katalogu. Zachowamy lokalną kopię bieżących danych.', 'Utwórz')}
+  return `<p class="hint">${uiText('CINORA zapisuje zmiany automatycznie w lokalnej bazie SQLite. Plik .cinora to osobna kopia biblioteki.')}</p><div class="actionCards">
+   ${card('printList', 'lcprinter', uiText('Druk i eksport'), uiText('Wydruk, PDF lub arkusz Excel.'), uiText('Otwórz'))}
+   ${card('save', 'save', uiText('Zapisz bibliotekę'), uiText('Dane, kolekcje, okładki i kadry w pliku .cinora. Filmy pozostają na dysku.'), uiText('Zapisz'))}
+   ${card('saveas', 'save', uiText('Zapisz jako…'), uiText('Wybierz inną nazwę lub lokalizację pliku biblioteki.'), uiText('Zapisz jako…'))}
+   ${card('open', 'folder', uiText('Otwórz bibliotekę'), uiText('Wczytaj zapisany katalog, również z wersji 0.5.0.'), uiText('Otwórz plik'))}
+   ${card('relink', 'rew', uiText('Filmy po zmianie folderu'), uiText('Po zmianie dysku lub imporcie wskaż folder. Dopasujemy pliki po nazwie i rozmiarze bez dodawania nowych.'), uiText('Znajdź pliki'))}
+   ${card('fresh', 'plus', uiText('Nowa biblioteka'), uiText('Zacznij od pustego katalogu. Zachowamy lokalną kopię bieżących danych.'), uiText('Utwórz'))}
   </div>`;
 }
 const typeName = (m) => (isShow(m) ? 'Serial' : m.mediaType || 'Film');
 function typeChoice(m) {
-  if (m.children || (m.ep && !m.file)) return '<label>Typ<input value="Serial" readonly></label>';
+  if (m.children || (m.ep && !m.file))
+    return `<label>${uiText('Typ')}<input value="${term('Serial')}" readonly></label>`;
   const list = [
     'Film',
     ...(m.file ? ['Serial'] : []),
     ...db.dict.mediaType.filter((x) => !['Film', 'Serial'].includes(x)),
   ];
-  return `<label>Typ<select name="kind">${list.map((v) => `<option value="${v === 'Serial' ? 'show' : 'type:' + esc(v)}" ${typeName(m) === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+  return `<label>${uiText('Typ')}<select name="kind">${list.map((v) => `<option value="${v === 'Serial' ? 'show' : 'type:' + esc(v)}" ${typeName(m) === v ? 'selected' : ''}>${esc(term(v))}</option>`).join('')}</select></label>`;
 }
 Object.assign(icons, {
   foldPane: '<path d="m5 5 7 7-7 7m8-14 7 7-7 7"/>',
@@ -92,7 +93,7 @@ function collectionBar(m) {
   const c = list.find((c) => c.id === collectionId) || list.find((c) => c.id === chosenSeries) || list[0];
   if (!c) return '';
   return `<div class="collectBar"><button class="groupChoice" data-act="parts:${c.id}" style="--ink:${c.color}" aria-haspopup="true" title="${esc(c.name)}">${icon(c.symbol)}<span>${esc(c.name)}</span>${icon('down')}</button>
- ${list.length > 1 ? `<button class="allMemberships" data-act="memberships" aria-label="Pozostałe kolekcje">+${list.length - 1}</button>` : ''}</div>`;
+ ${list.length > 1 ? `<button class="allMemberships" data-act="memberships" aria-label="${uiText('Pozostałe kolekcje')}">+${list.length - 1}</button>` : ''}</div>`;
 }
 function showChooser(html) {
   const anchor = $('.groupChoice');
@@ -139,11 +140,11 @@ extraActions.part = (id, m) => {
   pick(nodes.get(id));
 };
 function sourceLabel(m) {
-  return m.tmdb ? 'TMDB · ' + m.tmdb : m.file ? 'Dane lokalne' : 'Kolekcja demonstracyjna';
+  return m.tmdb ? 'TMDB · ' + m.tmdb : m.file ? uiText('Dane lokalne') : uiText('Kolekcja demonstracyjna');
 }
 function editFile(t) {
   if (!t.file) return '';
-  return `<div class="location">${button('organize', 'lcfile-pen-line', 'Organizacja plików', 'btn', true)}<span title="${esc(realPath(t))}">${esc(realPath(t))}</span>${button('copyPath', 'lcclipboard-copy', 'Kopiuj ścieżkę', 'icon')}${desktop && attached.has(t.file.Code) ? button('explore', 'folder', 'Pokaż plik w Eksploratorze', 'icon') : ''}</div>`;
+  return `<div class="location">${button('organize', 'lcfile-pen-line', uiText('Organizacja plików'), 'btn', true)}<span title="${esc(realPath(t))}">${esc(realPath(t))}</span>${button('copyPath', 'lcclipboard-copy', uiText('Kopiuj ścieżkę'), 'icon')}${desktop && attached.has(t.file.Code) ? button('explore', 'folder', uiText('Pokaż plik w Eksploratorze'), 'icon') : ''}</div>`;
 }
 function showShortcuts() {
   const temp = document.createElement('div');

@@ -1,4 +1,5 @@
 'use strict';
+const { uiText } = require('../js/i18n.js');
 const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -30,7 +31,7 @@ function openStore(profile) {
       const reg = JSON.parse(fs.readFileSync(legacy, 'utf8'));
       if (Array.isArray(reg.media)) save('registry', reg);
     } catch (e) {
-      console.warn('Nie udało się odczytać starego rejestru ścieżek.', e.message);
+      console.warn(uiText('Nie udało się odczytać starego rejestru ścieżek.'), e.message);
     }
   }
   function access(k, v) {
@@ -42,12 +43,12 @@ function openStore(profile) {
         !/^image\/(?:jpeg|png|webp)$/.test(v.mime) ||
         '@' + createHash('sha256').update(v.bytes).digest('hex') !== k
       )
-        throw Error('Niepoprawna grafika');
+        throw Error(uiText('Niepoprawna grafika'));
       put.run(k, v.mime, v.bytes);
       return;
     }
     if (!['session', 'archive', 'pref', 'migrated', 'appearance', 'panelWidth'].includes(k))
-      throw Error('Nieznane ustawienie');
+      throw Error(uiText('Nieznane ustawienie'));
     if (v === undefined) return read(k);
     save(k, v);
   }

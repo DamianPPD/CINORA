@@ -1,4 +1,5 @@
 'use strict';
+const { uiText } = require('../js/i18n.js');
 const fs = require('node:fs/promises'),
   path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
@@ -14,7 +15,7 @@ function segment(name) {
     /[<>:"/\\|?*\x00-\x1f]|[ .]$/.test(name) ||
     /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)
   )
-    throw Error('Podaj poprawną nazwę dla Windows. Bez ścieżki i znaków specjalnych.');
+    throw Error(uiText('Podaj poprawną nazwę dla Windows. Bez ścieżki i znaków specjalnych.'));
   return name;
 }
 async function stat(f) {
@@ -48,9 +49,11 @@ async function ensureBase(root, parts) {
     if (part) base = path.join(base, segment(part));
     const s = await stat(base);
     if (!s)
-      return base === root ? Promise.reject(Error('Folder docelowy jest niedostępny.')) : path.dirname(base);
+      return base === root
+        ? Promise.reject(Error(uiText('Folder docelowy jest niedostępny.')))
+        : path.dirname(base);
     if (!s.isDirectory() || s.isSymbolicLink())
-      throw Error('Wybrana lokalizacja nie jest zwykłym katalogiem.');
+      throw Error(uiText('Wybrana lokalizacja nie jest zwykłym katalogiem.'));
   }
   return base;
 }
@@ -88,7 +91,7 @@ async function transfer(src, dst, original, progress, copy = false) {
         let off = 0;
         while (off < bytesRead) {
           const n = (await output.write(buf, off, bytesRead - off)).bytesWritten;
-          if (!n) throw Error('Przerwano zapis.');
+          if (!n) throw Error(uiText('Przerwano zapis.'));
           off += n;
         }
         bytes += bytesRead;
@@ -102,7 +105,7 @@ async function transfer(src, dst, original, progress, copy = false) {
         bytes !== original.size ||
         hash.digest('hex') !== (await digestFile(dst, (n) => progress((bytes += n), 2 * original.size)))
       )
-        throw Error('Kopia nie przeszła weryfikacji. Oryginał pozostaje na miejscu.');
+        throw Error(uiText('Kopia nie przeszła weryfikacji. Oryginał pozostaje na miejscu.'));
     } catch (e) {
       if (output) {
         const id = stamp(await output.stat());
@@ -116,13 +119,14 @@ async function transfer(src, dst, original, progress, copy = false) {
       await output?.close();
     }
   }
-  if (stamp(await fs.lstat(dst)) !== created) throw Error('Plik docelowy zmienił się. Zachowano oryginał.');
+  if (stamp(await fs.lstat(dst)) !== created)
+    throw Error(uiText('Plik docelowy zmienił się. Zachowano oryginał.'));
   if (stamp(await fs.lstat(src)) !== stamp(original))
-    throw Error('Źródło zmieniło się w trakcie operacji. Zachowano obie ścieżki.');
+    throw Error(uiText('Źródło zmieniło się w trakcie operacji. Zachowano obie ścieżki.'));
   try {
     await fs.unlink(src);
   } catch {
-    throw Error('Zapisano kopię, ale źródło pozostało na dysku. Sprawdź obie lokalizacje.');
+    throw Error(uiText('Zapisano kopię, ale źródło pozostało na dysku. Sprawdź obie lokalizacje.'));
   }
 }
 function organizer({ grants, store, dialog, win, owned, persist, shell }) {
@@ -156,37 +160,37 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
         Object.values(config.roots).some((r) => same(folder, r)) ||
         rows.some((f) => !f.previous && (f.dir || (f.video && f.path !== p)))
       )
-        throw Error('Zmiana nazwy wymaga osobnego folderu jednego filmu, bez podfolderów.');
+        throw Error(uiText('Zmiana nazwy wymaga osobnego folderu jednego filmu, bez podfolderów.'));
       root = path.dirname(folder);
       src = folder;
       dst = path.join(root, segment(a.name));
     } else if (operation === 'move') {
       root = config.roots[a.root];
-      if (!root || !path.isAbsolute(root)) throw Error('Wybierz folder docelowy.');
+      if (!root || !path.isAbsolute(root)) throw Error(uiText('Wybierz folder docelowy.'));
       parts = a.parts.map(segment);
       dst = path.join(root, ...parts, path.basename(p));
     } else {
       if (operation === 'side') {
         if (!rows.find((x) => x.related && x.path === a.src))
-          throw Error('Nie znaleziono pliku dodatkowego.');
+          throw Error(uiText('Nie znaleziono pliku dodatkowego.'));
         src = a.src;
-      } else if (operation !== 'rename') throw Error('Nieznana operacja.');
+      } else if (operation !== 'rename') throw Error(uiText('Nieznana operacja.'));
       dst = path.join(root, segment(a.name) + path.extname(src));
     }
     const base = await ensureBase(root, parts),
       s = await fs.lstat(src);
     if (s.isSymbolicLink() || !(operation === 'folder' ? s.isDirectory() : s.isFile()))
-      throw Error('Nie można zmienić tego pliku.');
+      throw Error(uiText('Nie można zmienić tego pliku.'));
     const disk = await fs.statfs(base);
     const free = disk.bsize * disk.bavail,
       cross = (await fs.stat(base)).dev !== s.dev;
     const destDir = operation === 'folder' ? dst : path.dirname(dst);
     const conflict = same(src, dst)
-      ? 'Nazwa i lokalizacja są takie same.'
+      ? uiText('Nazwa i lokalizacja są takie same.')
       : (await stat(dst))
-        ? 'Nazwa jest już zajęta. Wybierz inną.'
+        ? uiText('Nazwa jest już zajęta. Wybierz inną.')
         : cross && s.size > free
-          ? 'Brak miejsca na dysku.'
+          ? uiText('Brak miejsca na dysku.')
           : '';
     const others =
       operation === 'folder'
@@ -215,24 +219,24 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
     };
   }
   async function handle(p, a) {
-    if (busy) throw Error('Trwa operacja na dysku.');
+    if (busy) throw Error(uiText('Trwa operacja na dysku.'));
     if (a.mode === 'roots') return config.roots;
     if (a.mode === 'clearRoot' || a.mode === 'openRoot') {
-      if (!['movies', 'shows'].includes(a.key)) throw Error('Nieprawidłowy folder.');
+      if (!['movies', 'shows'].includes(a.key)) throw Error(uiText('Nieprawidłowy folder.'));
       if (a.mode === 'clearRoot') {
         delete config.roots[a.key];
         saveConfig();
       } else {
         const dir = config.roots[a.key];
         if (!dir || !(await stat(dir))?.isDirectory() || (await shell.openPath(dir)))
-          throw Error('Nie można otworzyć tego folderu.');
+          throw Error(uiText('Nie można otworzyć tego folderu.'));
       }
       return config.roots;
     }
     if (a.mode === 'pickRoot') {
-      if (!['movies', 'shows', 'manual'].includes(a.key)) throw Error('Nieprawidłowy folder.');
+      if (!['movies', 'shows', 'manual'].includes(a.key)) throw Error(uiText('Nieprawidłowy folder.'));
       const r = await dialog.showOpenDialog(win, {
-        title: 'Wybierz lokalizację docelową',
+        title: uiText('Wybierz lokalizację docelową'),
         properties: ['openDirectory', 'createDirectory'],
       });
       if (!r.canceled) {
@@ -241,7 +245,7 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
       }
       return config.roots;
     }
-    if (!grants.get(p)) throw Error('Wskaż dostępny plik wideo.');
+    if (!grants.get(p)) throw Error(uiText('Wskaż dostępny plik wideo.'));
     if (a.mode === 'list')
       return {
         rows: await listFor(p),
@@ -257,7 +261,7 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
       return fresh;
     }
     if (!plan || plan.id !== a.id || plan.p !== p || plan.conflict)
-      throw Error('Odśwież podgląd przed potwierdzeniem.');
+      throw Error(uiText('Odśwież podgląd przed potwierdzeniem.'));
     const saved = plan;
     plan = null;
     busy = true;
@@ -265,17 +269,17 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
       const { src, dst, operation } = saved;
       const choice = await dialog.showMessageBox(win, {
         type: 'question',
-        title: 'CINORA • Jedna operacja',
+        title: uiText('CINORA • Jedna operacja'),
         message:
           operation === 'folder'
-            ? 'Zmienić nazwę folderu z całą zawartością?'
+            ? uiText('Zmienić nazwę folderu z całą zawartością?')
             : operation === 'move'
-              ? 'Przenieść tylko ten plik wideo?'
+              ? uiText('Przenieść tylko ten plik wideo?')
               : operation === 'side'
-                ? 'Zmienić ten jeden plik dodatkowy?'
-                : 'Zmienić nazwę filmu na dysku?',
+                ? uiText('Zmienić ten jeden plik dodatkowy?')
+                : uiText('Zmienić nazwę filmu na dysku?'),
         detail: src + '\n\n→  ' + dst,
-        buttons: ['Anuluj', 'Potwierdź zmianę'],
+        buttons: [uiText('Anuluj'), uiText('Potwierdź zmianę')],
         cancelId: 0,
         defaultId: 0,
       });
@@ -287,7 +291,7 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
         check.dst !== dst ||
         (operation === 'folder' && JSON.stringify(saved.others) !== JSON.stringify(check.others))
       )
-        throw Error('Dane na dysku uległy zmianie. Odśwież podgląd.');
+        throw Error(uiText('Dane na dysku uległy zmianie. Odśwież podgląd.'));
       let next = p;
       if (operation === 'folder') {
         await fs.rename(src, dst);
@@ -329,7 +333,7 @@ function organizer({ grants, store, dialog, win, owned, persist, shell }) {
       if (extra.length) config.companions[next] = extra;
       saveConfig();
       const info = await describeFile(next);
-      if (!info) throw Error('Sprawdź położenie pliku po operacji.');
+      if (!info) throw Error(uiText('Sprawdź położenie pliku po operacji.'));
       grants.delete(p);
       grants.set(next, info);
       await persist();

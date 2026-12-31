@@ -32,23 +32,23 @@ function specsPanel(t) {
     quality = tech(t, 'quality'),
     size = formatBytes(displayBytes(t));
   const rows = [
-    ['Rozdzielczość', tech(t, 'resolution')],
-    ['Proporcje', info.aspect],
-    ['Kodek wideo', info.codec],
-    ['Klatki/s', tech(t, 'fps')],
-    ['Dźwięk', info.soundCodec],
-    ['Kanały', info.channels],
+    [uiText('Rozdzielczość'), tech(t, 'resolution')],
+    [uiText('Proporcje'), numericLabel(info.aspect)],
+    [uiText('Kodek wideo'), info.codec],
+    [uiText('Klatki/s'), tech(t, 'fps')],
+    [uiText('Dźwięk'), info.soundCodec],
+    [uiText('Kanały'), info.channels?.toString().replace(/ kan\.$/, ' ' + uiText('kan.'))],
     [
-      'Przepływność',
+      uiText('Przepływność'),
       info.bitrate
-        ? (info.bitrate / 1e6).toLocaleString('pl-PL', { maximumFractionDigits: 2 }) + ' Mb/s'
+        ? (info.bitrate / 1e6).toLocaleString(uiLocale(), { maximumFractionDigits: 2 }) + ' Mb/s'
         : '',
     ],
-    ['Czas', duration(t) ? time(duration(t)) : ''],
+    [uiText('Czas'), duration(t) ? time(duration(t)) : ''],
   ];
   const head = t.ep ? ' · ' + esc(t.ep) : '';
   return `<details class="specs specsPanel" ${db.specsOpen !== false ? 'open' : ''}>
- <summary><span class="specsTitle">Parametry techniczne${head}</span>${icon('down')}
+ <summary><span class="specsTitle">${uiText('Parametry techniczne')}${head}</span>${icon('down')}
  <span class="specsStrip">${[quality, tech(t, 'resolution'), fmt, tech(t, 'codec'), info.soundCodec, size]
    .map((v) => v || '—')
    .map((s) => '<span>' + esc(s) + '</span>')

@@ -2,26 +2,31 @@
 let token = '';
 async function tm(path, params = {}) {
   let u =
-    'https://api.themoviedb.org/3/' + path + '?' + new URLSearchParams({ language: 'pl-PL', ...params });
+    'https://api.themoviedb.org/3/' + path + '?' + new URLSearchParams({ language: tmdbLocale(), ...params });
   let r = await fetch(u, {
     headers: { Authorization: 'Bearer ' + token },
     signal: AbortSignal.timeout(18000),
     redirect: 'error',
   });
-  if (!r.ok) throw Error(r.status === 401 ? 'Sprawdź token TMDB w ustawieniach.' : 'TMDB · błąd ' + r.status);
+  if (!r.ok)
+    throw Error(
+      r.status === 401
+        ? uiText('Sprawdź token TMDB w ustawieniach.')
+        : `${uiText('TMDB · błąd')} ` + r.status,
+    );
   return r.json();
 }
 const picture = (p, w = 'w342') => (/^\/[\w.-]+$/.test(p) ? 'https://image.tmdb.org/t/p/' + w + p : '');
 async function cachePic(path, w) {
   if (!picture(path, w)) return '';
   let r = await fetch(picture(path, w), { signal: AbortSignal.timeout(18000) });
-  if (!r.ok) throw Error('Nie udało się pobrać obrazu.');
+  if (!r.ok) throw Error(uiText('Nie udało się pobrać obrazu.'));
   return api('image', await r.blob());
 }
 async function metadataDetails(kind, id) {
   let r = await tm(kind + '/' + id, {
     append_to_response: 'credits,images',
-    include_image_language: 'pl,en,null',
+    include_image_language: tmdbLocale() === 'en-US' ? 'en,null,pl' : 'pl,null,en',
   });
   if (!box.open) return;
   let posters = [
@@ -29,7 +34,7 @@ async function metadataDetails(kind, id) {
       [r.poster_path, ...(r.images?.posters?.map((x) => x.file_path) || [])].filter((p) => picture(p)),
     ),
   ].slice(0, 12);
-  let regions = new Intl.DisplayNames('pl', { type: 'region' });
+  let regions = new Intl.DisplayNames(tmdbLocale(), { type: 'region' });
   let data = {
     tmdb: kind + '/' + id,
     title: r.name || r.title,
@@ -56,7 +61,7 @@ async function metadataDetails(kind, id) {
   ]
     .filter((p) => Number.isSafeInteger(p.id) && p.name)
     .map(({ id, name }) => ({ id, name }));
-  const languages = new Intl.DisplayNames('pl', { type: 'language' });
+  const languages = new Intl.DisplayNames(tmdbLocale(), { type: 'language' });
   if (r.original_language) {
     const lang = languages.of(r.original_language);
     if (lang) data.language = lang[0].toUpperCase() + lang.slice(1);

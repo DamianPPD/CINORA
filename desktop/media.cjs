@@ -1,4 +1,5 @@
 'use strict';
+const { uiText } = require('../js/i18n.js');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -87,9 +88,9 @@ async function companions(filename) {
 }
 async function saveImage(filename, role, bytes, owned) {
   if (role !== 'poster' || !ArrayBuffer.isView(bytes) || bytes.byteLength > 10485760)
-    throw Error('Nieprawidłowa grafika');
+    throw Error(uiText('Nieprawidłowa grafika'));
   const data = Buffer.from(bytes);
-  if (data[0] !== 255 || data[1] !== 216) throw Error('Oczekiwano okładki JPEG');
+  if (data[0] !== 255 || data[1] !== 216) throw Error(uiText('Oczekiwano okładki JPEG'));
   const { dir, name } = path.parse(filename);
   const dest = path.join(dir, name + '.jpg');
   // Never create a competing cover for a same-stem file of another type.

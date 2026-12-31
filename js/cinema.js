@@ -8,27 +8,29 @@ function columnPresets() {
   };
   return presets;
 }
-const columnTiles = {
-  compact: ['Kompaktowy', 'backList'],
-  cinema: ['Filmowy', 'movies'],
-  files: ['Techniczny', 'chip65'],
-  all: ['Wszystkie', 'tiles'],
-  mine: ['Mój układ', 'bookmark'],
-};
+const columnTiles = uiLabels(() => ({
+  compact: [uiText('Kompaktowy'), 'backList'],
+  cinema: [uiText('Filmowy'), 'movies'],
+  files: [uiText('Techniczny'), 'chip65'],
+  all: [uiText('Wszystkie'), 'tiles'],
+  mine: [uiText('Mój układ'), 'bookmark'],
+}));
 icons.chip65 =
   '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".7"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/>';
 function columnChoices() {
   return `<form id="tableForm">
  <div class="tileHead"><button type="button" class="textbtn" id="rememberCols"></button></div>
- <div class="colTiles" role="group" aria-label="Wybierz układ kolumn">${Object.entries(columnTiles)
+ <div class="colTiles" role="group" aria-label="${uiText('Wybierz układ kolumn')}">${Object.entries(
+   columnTiles,
+ )
    .map(
      ([k, [name, glyph]]) =>
        `<button type="button" data-preset="${k}"><i>${icon(glyph)}</i><span>${name}<small></small></span>${lc('circle-check')}</button>`,
    )
    .join('')}</div>
- <div class="tileInfo"><div id="colStatus" role="status"></div><label class="numberChoice"><input name="numberRows" type="checkbox" ${db.numberRows !== false ? 'checked' : ''}> Lp. w bibliotece</label></div>
- <div id="columnPreview" tabindex="0" aria-label="Podgląd wiersza biblioteki"></div>
- ${columnSettings()}<div class="actions"><span id="columnsError" role="status"></span><button type="button" class="btn" data-act="defaultView">Domyślne</button><button type="submit" class="btn primary">Zastosuj</button></div></form>`;
+ <div class="tileInfo"><div id="colStatus" role="status"></div><label class="numberChoice"><input name="numberRows" type="checkbox" ${db.numberRows !== false ? 'checked' : ''}> ${uiText('Lp. w bibliotece')}</label></div>
+ <div id="columnPreview" tabindex="0" aria-label="${uiText('Podgląd wiersza biblioteki')}"></div>
+ ${columnSettings()}<div class="actions"><span id="columnsError" role="status"></span><button type="button" class="btn" data-act="defaultView">${uiText('Domyślne')}</button><button type="submit" class="btn primary">${uiText('Zastosuj')}</button></div></form>`;
 }
 const hasColumnTitle = (keys) => keys.some((k) => k === 'title' || k === 'originalTitle');
 function columnSample(m, k, first) {
@@ -75,26 +77,31 @@ function bindColumnChoices() {
       b.querySelector('small').textContent = list
         ? list.length +
           ' ' +
-          (list.length === 1 ? 'kolumna' : [2, 3, 4, 22, 23, 24].includes(list.length) ? 'kolumny' : 'kolumn')
-        : 'Zapamiętaj';
+          (list.length === 1
+            ? uiText('kolumna')
+            : [2, 3, 4, 22, 23, 24].includes(list.length)
+              ? uiText('kolumny')
+              : uiText('kolumn'))
+        : uiText('Zapamiętaj');
       b.title = list
         ? order
             .filter((k) => list.includes(k))
             .map((k) => allCols.find(([id]) => id === k)[1])
             .join(' · ')
-        : 'Zapamiętaj zaznaczone kolumny';
+        : uiText('Zapamiętaj zaznaczone kolumny');
     }
-    remember.innerHTML = icon('save') + (presets.mine ? 'Aktualizuj mój układ' : 'Zapamiętaj mój układ');
+    remember.innerHTML =
+      icon('save') + (presets.mine ? uiText('Aktualizuj mój układ') : uiText('Zapamiętaj mój układ'));
     remember.disabled = !valid || !!same(presets.mine);
-    $('#columnsError').textContent = valid ? '' : 'Zostaw przynajmniej jeden tytuł.';
+    $('#columnsError').textContent = valid ? '' : uiText('Zostaw przynajmniej jeden tytuł.');
     $('#colStatus').innerHTML =
       '<b>' +
-      (columnTiles[active]?.[0] || 'Własny') +
+      (columnTiles[active]?.[0] || uiText('Własny')) +
       '</b> · ' +
       keys.length +
-      ' z ' +
+      ` ${uiText('z')} ` +
       known.length +
-      ' kolumn';
+      ` ${uiText('kolumn')}`;
     for (const f of form.querySelectorAll('fieldset')) {
       const legend = f.querySelector('legend');
       if (!legend.querySelector('small')) legend.append(document.createElement('small'));
@@ -105,7 +112,7 @@ function bindColumnChoices() {
     const cell = (h, v, k) =>
       `<span class="${k === first ? 'firstCol' : ''}"><small>${esc(h)}</small><span title="${esc(v)}">${esc(v)}</span></span>`;
     $('#columnPreview').innerHTML =
-      (form.elements.numberRows.checked ? cell('Lp.', 1, 'lp') : '') +
+      (form.elements.numberRows.checked ? cell(uiText('Lp.'), 1, 'lp') : '') +
       keys.map((k) => cell(allCols.find(([id]) => id === k)[1], columnSample(sample, k, first), k)).join('');
   }
   remember.onclick = async () => {
@@ -116,9 +123,9 @@ function bindColumnChoices() {
     preview();
     try {
       await save();
-      toast('Zapamiętano mój układ');
+      toast(uiText('Zapamiętano mój układ'));
     } catch {
-      $('#columnsError')?.replaceChildren('Zapis nie powiódł się.');
+      $('#columnsError')?.replaceChildren(uiText('Zapis nie powiódł się.'));
     }
   };
   for (const b of form.querySelectorAll('[data-preset]'))
@@ -133,13 +140,13 @@ function bindColumnChoices() {
   preview();
 }
 
-const artSizes = {
-  projector: ['O programie', 85],
-  seat: ['Historia', 85],
-  clap: ['Moja lista', 80],
-  reel: ['Statystyki', 90],
-  panorama: ['Kolekcje', 100],
-};
+const artSizes = uiLabels(() => ({
+  projector: [uiText('O programie'), 85],
+  seat: [uiText('Historia'), 85],
+  clap: [uiText('Moja lista'), 80],
+  reel: [uiText('Statystyki'), 90],
+  panorama: [uiText('Kolekcje'), 100],
+}));
 function artPrefs() {
   const prefs = db.cinemaArt || {};
   const read = (key, fallback, min, max) =>
@@ -159,17 +166,19 @@ function illustrationSettings() {
   const prefs = artPrefs();
   const control = (k, label, min, max) =>
     `<label class="artRange">${label}<input type="range" min="${min}" max="${max}" step="5" value="${prefs[k]}" data-artsize="${k}"><output>${prefs[k]}%</output></label>`;
-  return `<section class="artPrefs"><h4>Kinowe ilustracje</h4>
- <div class="artChoice"><div class="artSample" aria-hidden="true"><div class="cinArt projector"></div></div><div>${control('intensity', 'Intensywność', 0, 100)}<div class="artOptions">${[
-   ['0', 'Wyłącz'],
-   ['55', 'Subtelnie'],
-   ['100', 'Pełny efekt'],
+  return `<section class="artPrefs"><h4>${uiText('Kinowe ilustracje')}</h4>
+ <div class="artChoice"><div class="artSample" aria-hidden="true"><div class="cinArt projector"></div></div><div>${control('intensity', uiText('Intensywność'), 0, 100)}<div class="artOptions">${[
+   ['0', uiText('Wyłącz')],
+   ['55', uiText('Subtelnie')],
+   ['100', uiText('Pełny efekt')],
  ]
    .map(([n, label]) => `<button data-intensity="${n}">${label}</button>`)
    .join('')}</div></div></div>
- <details><summary>Rozmiar grafik i wysokość banera</summary>${Object.entries(artSizes)
+ <details><summary>${uiText('Rozmiar grafik i wysokość banera')}</summary>${Object.entries(artSizes)
    .map(([k, [label]]) => control(k, label, 60, 105))
-   .join('')}<button class="textbtn" id="resetArt">Przywróć domyślne rozmiary</button></details></section>`;
+   .join(
+     '',
+   )}<button class="textbtn" id="resetArt">${uiText('Przywróć domyślne rozmiary')}</button></details></section>`;
 }
 function setupIllustrations() {
   const host = $('.artPrefs'),
@@ -229,7 +238,7 @@ function collectionBanner(c) {
     .slice(0, 3);
   const title = esc(c.name);
   return `<div class="panorama" aria-hidden="true">${images.map((s) => `<img alt="" src="${esc(s)}">`).join('') || '<span class="cinArt reel"></span>'}</div>
- <div class="collectionName"><small>${icon(c.symbol)} Kolekcja</small><strong title="${title}">${title}</strong><span>Filmy · ${members.filter((m) => !isShow(m)).length}　Seriale · ${members.filter(isShow).length}${total}</span></div>`;
+ <div class="collectionName"><small>${icon(c.symbol)} ${uiText('Kolekcja')}</small><strong title="${title}">${title}</strong><span>${uiText('Filmy ·')} ${members.filter((m) => !isShow(m)).length}　${uiText('Seriale ·')} ${members.filter(isShow).length}${total}</span></div>`;
 }
 function drawCinemaList(filtered) {
   if (page !== 'list') return;
@@ -243,5 +252,5 @@ function drawCinemaList(filtered) {
     return;
   }
   const shows = roots.filter(isShow).length;
-  host.innerHTML = `<div class="watchListHeader"><div><strong>Do obejrzenia</strong><small>Filmy · ${roots.length - shows}　Seriale · ${shows}</small></div><div class="cinArt clap" aria-hidden="true"></div></div>`;
+  host.innerHTML = `<div class="watchListHeader"><div><strong>${uiText('Do obejrzenia')}</strong><small>${uiText('Filmy ·')} ${roots.length - shows}　${uiText('Seriale ·')} ${shows}</small></div><div class="cinArt clap" aria-hidden="true"></div></div>`;
 }

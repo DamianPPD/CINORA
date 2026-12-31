@@ -21,11 +21,11 @@ function renderDashboard() {
 const membersOf = (c) =>
   pool.filter((x) => positionOf(c, x)).sort((a, b) => positionOf(c, a) - positionOf(c, b));
 function groupsPage() {
-  return `<div class="dashHead"><h1>Kolekcje</h1>${button('manage', 'plus', 'Nowa kolekcja', 'btn primary', true)}</div>
+  return `<div class="dashHead"><h1>${uiText('Kolekcje')}</h1>${button('manage', 'plus', uiText('Nowa kolekcja'), 'btn primary', true)}</div>
  ${
    !db.collections.length
-     ? `<div class="noGroups"><div class="demoCover">${icon('posters')}</div><h2>Twoje uniwersa i serie</h2><p>Połącz tytuły z biblioteki i ustaw własną kolejność oglądania.</p>
- <div class="suggestions">${['Uniwersum DC', 'Harry Potter', 'Batman'].map((n, i) => button('example:' + i, 'plus', n, 'btn', true)).join('')}</div><small>Wybierz nazwę i dodaj własne tytuły.</small></div>`
+     ? `<div class="noGroups"><div class="demoCover">${icon('posters')}</div><h2>${uiText('Twoje uniwersa i serie')}</h2><p>${uiText('Połącz tytuły z biblioteki i ustaw własną kolejność oglądania.')}</p>
+ <div class="suggestions">${[uiText('Uniwersum DC'), 'Harry Potter', 'Batman'].map((n, i) => button('example:' + i, 'plus', n, 'btn', true)).join('')}</div><small>${uiText('Wybierz nazwę i dodaj własne tytuły.')}</small></div>`
      : ''
  }
  <div class="groupCards">${db.collections
@@ -42,9 +42,9 @@ function groupsPage() {
        .slice(0, 3);
      return `<article style="--ink:${c.color}"><button data-act="collection:${c.id}" class="groupHero">
    ${covers.map((s) => `<img alt="" src="${s}">`).join('') || icon(c.symbol)}<span>${icon(c.symbol)}${esc(c.tag)}</span></button>
-   <div><button data-act="collection:${c.id}"><strong>${esc(c.name)}</strong></button>${button('manage:' + c.id, 'edit', 'Edytuj kolekcję')}</div>
-   <small>Filmy · ${arr.length - tv}　 Seriale · ${tv} ${c.note ? '　✎ Notatki' : ''}</small>
-   <div class="collectionMeter"><i style="width:${pct}%"></i></div><div><small>Obejrzano ${seen} z ${arr.length} · ${pct}%</small>${seen < arr.length ? button('resumeGroup:' + c.id, 'play', 'Kontynuuj', 'textbtn', true) : ''}</div></article>`;
+   <div><button data-act="collection:${c.id}"><strong>${esc(c.name)}</strong></button>${button('manage:' + c.id, 'edit', uiText('Edytuj kolekcję'))}</div>
+   <small>${uiText('Filmy ·')} ${arr.length - tv}　 ${uiText('Seriale ·')} ${tv} ${c.note ? `　${uiText('✎ Notatki')}` : ''}</small>
+   <div class="collectionMeter"><i style="width:${pct}%"></i></div><div><small>${uiText('Obejrzano')} ${seen} ${uiText('z')} ${arr.length} · ${pct}%</small>${seen < arr.length ? button('resumeGroup:' + c.id, 'play', uiText('Kontynuuj'), 'textbtn', true) : ''}</div></article>`;
    })
    .join('')}</div>`;
 }
@@ -58,12 +58,12 @@ function linkText(text) {
 }
 function groupNotes(c) {
   if (!c.note) return '';
-  return `<details class="notes"><summary>Notatki · ${esc(c.name)}</summary><div>${c.note
+  return `<details class="notes"><summary>${uiText('Notatki ·')} ${esc(c.name)}</summary><div>${c.note
     .split('\n')
     .map((line, i) => {
       let match = line.match(/^\s*\[([ xX])\]\s*(.*)$/);
       return match
-        ? `<div><input type="checkbox" aria-label="Odhacz pozycję" data-note="${i}" ${match[1] !== ' ' ? 'checked' : ''}><span>${linkText(match[2])}</span></div>`
+        ? `<div><input type="checkbox" aria-label="${uiText('Odhacz pozycję')}" data-note="${i}" ${match[1] !== ' ' ? 'checked' : ''}><span>${linkText(match[2])}</span></div>`
         : `<div>${linkText(line)}</div>`;
     })
     .join('')}</div></details>`;
@@ -84,7 +84,7 @@ function enhanceGroup(c, form, ordered, members, paint) {
     manual = !!f.tag.value;
   });
   const preview = () => {
-    const title = f.groupName.value.trim() || 'Uniwersum DC';
+    const title = f.groupName.value.trim() || uiText('Uniwersum DC');
     const simple = title.replace(/uniwersum|universe|seria|kolekcja/gi, '').trim();
     const tag = (
       simple.match(/\b[A-Z]{2,5}\b/)?.[0] ||
@@ -96,7 +96,7 @@ function enhanceGroup(c, form, ordered, members, paint) {
     ).slice(0, 6);
     if (!manual) f.tag.value = f.groupName.value.trim() ? tag : '';
     $('#groupPreview').innerHTML =
-      `${icon(c.symbol)}<b>${esc(f.tag.value || tag)}</b> · ${esc(title)} <small>${f.groupName.value ? 'Podgląd' : 'Przykład'}</small>`;
+      `${icon(c.symbol)}<b>${esc(f.tag.value || tag)}</b> · ${esc(title)} <small>${f.groupName.value ? uiText('Podgląd') : uiText('Przykład')}</small>`;
   };
   form.addEventListener('input', preview);
   form.addEventListener('change', preview);
@@ -163,16 +163,16 @@ function statsPage() {
   const seconds = Math.floor(videos.reduce((a, x) => a + duration(x), 0)),
     days = Math.floor(seconds / 86400);
   const blocks = [
-    ['Filmy', films.length],
-    ['Seriale', shows.length],
-    ['Sezony', shows.reduce((a, x) => a + x.seasons, 0)],
-    ['Odcinki', videos.filter((x) => x.ep).length],
-    ['Kolekcje', db.collections.filter((c) => titles.some((x) => positionOf(c, x))).length],
+    [uiText('Filmy'), films.length],
+    [uiText('Seriale'), shows.length],
+    [uiText('Sezony'), shows.reduce((a, x) => a + x.seasons, 0)],
+    [uiText('Odcinki'), videos.filter((x) => x.ep).length],
+    [uiText('Kolekcje'), db.collections.filter((c) => titles.some((x) => positionOf(c, x))).length],
     localVideos.length
-      ? ['Na dysku', formatBytes(localVideos.reduce((a, x) => a + x.file.Size, 0))]
-      : ['Tytuły', titles.length],
+      ? [uiText('Na dysku'), formatBytes(localVideos.reduce((a, x) => a + x.file.Size, 0))]
+      : [uiText('Tytuły'), titles.length],
     [
-      'Czas nagrań',
+      uiText('Czas nagrań'),
       (days ? days + ' d ' : '') +
         Math.floor((seconds % 86400) / 3600) +
         ' h ' +
@@ -200,9 +200,9 @@ function statsPage() {
       rows
         .map(([name, count]) => {
           const pct = percent(count, arr.length);
-          return `<button data-facet="${facet}" data-value="${esc(name)}" title="${esc(name)} · ${count} z ${arr.length}"><span>${chartIcon(facet, name)}${esc(name)}</span><i aria-hidden="true"><em style="width:${pct}%"></em></i><b>${count}</b><small>${esc(labelPct(pct))}</small></button>`;
+          return `<button data-facet="${facet}" data-value="${esc(name)}" title="${esc(term(name))} · ${count} ${uiText('z')} ${arr.length}"><span>${chartIcon(facet, name)}${esc(term(name))}</span><i aria-hidden="true"><em style="width:${pct}%"></em></i><b>${count}</b><small>${esc(labelPct(pct))}</small></button>`;
         })
-        .join('') || '<p class="statEmpty">Brak danych</p>'
+        .join('') || `<p class="statEmpty">${uiText('Brak danych')}</p>`
     }</div></section>`;
   }
   const watch = ['seen', 'active', 'unseen'].map((key, i) => {
@@ -210,9 +210,9 @@ function statsPage() {
     return { key, count, pct: percent(count, titles.length), tint: ['mint', 'orange', 'slate'][i] };
   });
   return `<div class="statsPage">
-    <div class="dashHead"><h1>Statystyki</h1><span class="cinArt reel" aria-hidden="true"></span>${tabs({ all: 'Całość', movies: 'Filmy', shows: 'Seriale' }, statsTab, 'data-stat')}</div>
+    <div class="dashHead"><h1>${uiText('Statystyki')}</h1><span class="cinArt reel" aria-hidden="true"></span>${tabs({ all: uiText('Całość'), movies: uiText('Filmy'), shows: uiText('Seriale') }, statsTab, 'data-stat')}</div>
     <div class="statTotals">${blocks.map(([title, n], i) => `<div class="${metrics[i][1]}"><span>${icon(metrics[i][0])}${title}</span><strong>${n}</strong></div>`).join('')}</div>
-    <section class="statPanel watchPanel">${watchRing(watch, titles.length)}<h2>${icon('watch')}Postęp oglądania</h2>
+    <section class="statPanel watchPanel">${watchRing(watch, titles.length)}<h2>${icon('watch')}${uiText('Postęp oglądania')}</h2>
     <div class="watchLegend">${watch.map((w) => `<button data-facet="state" data-value="${w.key}" class="${w.tint}"><i></i>${stateLabels[w.key]} <b>${w.count}</b><small>${esc(labelPct(w.pct))}</small></button>`).join('')}</div>
     <div class="watchTrack">${watch
       .filter((w) => w.count)
@@ -222,19 +222,19 @@ function statsPage() {
       )
       .join('')}</div></section>
     <div class="statCharts">
-    ${bars('Gatunki', titles, genresOf, 'genre', 'genres', 'orange')}
-    ${bars('Kraje produkcji', titles, (x) => splitNames(x.country), 'country', 'world', 'violet')}
-    ${bars('Jakość nagrań', videos, (x) => [tech(x, 'quality') || 'Nieznana'], 'quality', 'screenQuality', 'mint')}
-    ${bars('Wersje językowe', videos, (x) => [x.audio, x.subs ? 'Napisy' : ''], 'version', 'languages', 'blue')}
+    ${bars(uiText('Gatunki'), titles, genresOf, 'genre', 'genres', 'orange')}
+    ${bars(uiText('Kraje produkcji'), titles, (x) => splitNames(x.country), 'country', 'world', 'violet')}
+    ${bars(uiText('Jakość nagrań'), videos, (x) => [tech(x, 'quality') || 'Nieznana'], 'quality', 'screenQuality', 'mint')}
+    ${bars(uiText('Wersje językowe'), videos, (x) => [x.audio, x.subs ? 'Napisy' : ''], 'version', 'languages', 'blue')}
     </div>
-    <p class="statNote">Kliknij pasek, aby zobaczyć tytuły. Jakość i wersje językowe liczymy dla filmów i poszczególnych odcinków. Jeden tytuł może należeć do kilku kategorii.${localVideos.length ? ' Rozmiar dotyczy tylko plików z dysku.' : ''}${db.demo ? ' Uwzględniono także przykłady.' : ''}${videos.some((x) => !duration(x)) ? ' Czas obejmuje tylko odczytane długości.' : ''}</p>
+    <p class="statNote">${uiText('Kliknij pasek, aby zobaczyć tytuły. Jakość i wersje językowe liczymy dla filmów i poszczególnych odcinków. Jeden tytuł może należeć do kilku kategorii.')}${localVideos.length ? ` ${uiText('Rozmiar dotyczy tylko plików z dysku.')}` : ''}${db.demo ? ` ${uiText('Uwzględniono także przykłady.')}` : ''}${videos.some((x) => !duration(x)) ? ` ${uiText('Czas obejmuje tylko odczytane długości.')}` : ''}</p>
   </div>`;
 }
 Object.assign(extraActions, {
   example: (i) => {
     manage();
     let el = $('#groupForm [name=groupName]');
-    el.value = ['Uniwersum DC', 'Harry Potter', 'Batman'][i];
+    el.value = [uiText('Uniwersum DC'), 'Harry Potter', 'Batman'][i];
     el.dispatchEvent(new Event('input', { bubbles: true }));
   },
   resumeGroup: (id) => {

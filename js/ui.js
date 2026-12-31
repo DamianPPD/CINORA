@@ -14,7 +14,7 @@ for (let el of document.querySelectorAll('.tools .icon')) {
 }
 const line = (key, v) => (v ? `<div><dt>${key}</dt><dd>${esc(v)}</dd></div>` : '');
 const summary = (h, s, act = 'edit') =>
-  `<div class="summary"><h3>${h}</h3>${s ? `<p>${esc(s)}</p>` : button(act, 'edit', 'Dodaj opis', 'textbtn', true)}</div>`;
+  `<div class="summary"><h3>${h}</h3>${s ? `<p>${esc(s)}</p>` : button(act, 'edit', uiText('Dodaj opis'), 'textbtn', true)}</div>`;
 const rootOf = (m) => (isShow(m) ? nodes.get('g' + m.uid) : m);
 function menu(x, y) {
   let m = detail,
@@ -23,16 +23,26 @@ function menu(x, y) {
     opt(
       'edit',
       'edit',
-      m.season ? 'Edytuj sezon' : m.ep ? 'Edytuj odcinek' : m.children ? 'Edytuj serial' : 'Edytuj film',
+      m.season
+        ? uiText('Edytuj sezon')
+        : m.ep
+          ? uiText('Edytuj odcinek')
+          : m.children
+            ? uiText('Edytuj serial')
+            : uiText('Edytuj film'),
     ) +
     (t.file
-      ? (attached.has(t.file.Code) ? opt('organize', 'lcfile-pen-line', 'Organizacja plików') : '') +
-        opt('replaceVideo', 'lcfolder-input', 'Zmień plik wideo')
+      ? (attached.has(t.file.Code) ? opt('organize', 'lcfile-pen-line', uiText('Organizacja plików')) : '') +
+        opt('replaceVideo', 'lcfolder-input', uiText('Zmień plik wideo'))
       : '') +
     desktopActions(t) +
-    opt('seen', 'seen', statusOf(m) === 'seen' ? 'Oznacz jako nieobejrzane' : 'Oznacz jako obejrzane') +
-    (mark(m) ? opt('forget', 'clock', 'Usuń z historii') : '') +
-    (m.file ? opt('remove', 'remove', 'Usuń z biblioteki') : '');
+    opt(
+      'seen',
+      'seen',
+      statusOf(m) === 'seen' ? uiText('Oznacz jako nieobejrzane') : uiText('Oznacz jako obejrzane'),
+    ) +
+    (mark(m) ? opt('forget', 'clock', uiText('Usuń z historii')) : '') +
+    (m.file ? opt('remove', 'remove', uiText('Usuń z biblioteki')) : '');
   let b = $('[data-act=more]').getBoundingClientRect();
   pop.hidden = false;
   pop.style.top = Math.max(6, Math.min(y ?? b.bottom + 5, innerHeight - pop.offsetHeight - 10)) + 'px';
@@ -69,9 +79,9 @@ const check = (id, t, b) =>
   `<label class="pref"><input class="switch" type="checkbox" id="${id}" ${b ? 'checked' : ''}>${t}</label>`;
 function addPanel() {
   panel(
-    'Dodaj do biblioteki',
-    `<div class="actionCards">${card('files', 'file', 'Dodaj pliki', 'Wybierz jeden lub kilka filmów albo odcinków.', 'Wybierz pliki')}${card('folder', 'folder', 'Dodaj folder', 'Wyszukaj filmy i seriale także w podfolderach.', 'Wybierz folder')}</div>
-    <div id="fileZone">${icon('folder')} Przeciągnij tutaj pliki lub foldery</div>`,
+    uiText('Dodaj do biblioteki'),
+    `<div class="actionCards">${card('files', 'file', uiText('Dodaj pliki'), uiText('Wybierz jeden lub kilka filmów albo odcinków.'), uiText('Wybierz pliki'))}${card('folder', 'folder', uiText('Dodaj folder'), uiText('Wyszukaj filmy i seriale także w podfolderach.'), uiText('Wybierz folder'))}</div>
+    <div id="fileZone">${icon('folder')} ${uiText('Przeciągnij tutaj pliki lub foldery')}</div>`,
   );
   const zone = $('#fileZone');
   zone.ondragleave = () => zone.classList.remove('hot');
@@ -108,8 +118,8 @@ const extraActions = {
   },
   remove: () =>
     panel(
-      'Usunąć z biblioteki?',
-      `<p>${esc(detail.title)} · ${leafs(detail).length} plików. Nagrania pozostaną na dysku.</p>${button('removeYes', 'remove', 'Usuń wpisy', 'btn', true)}`,
+      uiText('Usunąć z biblioteki?'),
+      `<p>${esc(detail.title)} · ${leafs(detail).length} ${uiText('plików. Nagrania pozostaną na dysku.')}</p>${button('removeYes', 'remove', uiText('Usuń wpisy'), 'btn', true)}`,
     ),
   removeYes: () => {
     let del = new Set(leafs(detail));
@@ -124,7 +134,7 @@ const extraActions = {
   },
   copy: async () => {
     await navigator.clipboard.writeText(target(detail).file.Name);
-    toast('Skopiowano nazwę pliku');
+    toast(uiText('Skopiowano nazwę pliku'));
   },
   reveal: () => {
     $('.gallery').classList.remove('hiddenFrames');

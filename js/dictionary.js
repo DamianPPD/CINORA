@@ -1,11 +1,11 @@
 'use strict';
-const dictionaryNames = {
-  mediaType: 'Typy',
-  genre: 'Gatunki',
-  country: 'Kraje',
-  language: 'Języki',
-  audio: 'Wersje audio',
-};
+const dictionaryNames = uiLabels(() => ({
+  mediaType: uiText('Typy'),
+  genre: uiText('Gatunki'),
+  country: uiText('Kraje'),
+  language: uiText('Języki'),
+  audio: uiText('Wersje audio'),
+}));
 const defaults43 = {
   mediaType: ['Dokument', 'Koncert'],
   genre:
@@ -104,7 +104,7 @@ const initialOrder = () => [
 ];
 function validate43(state) {
   const invalid = () => {
-    throw Error('Nieprawidłowy słownik lub układ biblioteki.');
+    throw Error(uiText('Nieprawidłowy słownik lub układ biblioteki.'));
   };
   if (state.dict)
     for (let k of Object.keys(dictionaryNames))
@@ -170,7 +170,12 @@ function initialize43() {
 function canon(k, v) {
   const word = String(v).trim().replace(/\s+/g, ' '),
     key = slug(word);
-  const translated = aliases[k][key] || word;
+  const translated =
+    aliases[k][key] ||
+    defaults43[k].find(
+      (option) => Object.hasOwn(englishTerms, option) && slug(englishTerms[option]) === key,
+    ) ||
+    word;
   return db.dict[k].find((x) => slug(x) === slug(translated)) || translated;
 }
 function writeDict(m, k, vals) {
@@ -190,7 +195,7 @@ function dictionaryPanel(k = 'genre') {
     }
   const host = $('#dictHost');
   host.innerHTML = `${tabs(dictionaryNames, k, 'data-dictionary')}
- ${k === 'mediaType' ? '<p class="hint">Film i Serial są wbudowane. Dodatkowe typy opisują pojedyncze nagrania i są dostępne w zakładce Filmy.</p>' : ''}<div class="dictActions"><input type="search" id="dictSearch" placeholder="Szukaj w słowniku"><button class="btn" id="normalize">Ujednolić</button><button class="btn primary" id="addWord">+ Dodaj</button></div>
+ ${k === 'mediaType' ? `<p class="hint">${uiText('Film i Serial są wbudowane. Dodatkowe typy opisują pojedyncze nagrania i są dostępne w zakładce Filmy.')}</p>` : ''}<div class="dictActions"><input type="search" id="dictSearch" placeholder="${uiText('Szukaj w słowniku')}"><button class="btn" id="normalize">${uiText('Ujednolić')}</button><button class="btn primary" id="addWord">${uiText('+ Dodaj')}</button></div>
  <div id="dictEdit"></div><div id="dictList"></div>`;
   for (let b of host.querySelectorAll('[data-dictionary]'))
     b.onclick = () => dictionaryPanel(b.dataset.dictionary);
@@ -198,8 +203,8 @@ function dictionaryPanel(k = 'genre') {
     const q = norm($('#dictSearch').value);
     $('#dictList').innerHTML = db.dict[k]
       .map((word, i) =>
-        norm(word).includes(q)
-          ? `<button data-word="${i}"><strong>${esc(word)}</strong><small>${counts.get(word)?.size || 0} tyt.</small>${icon('edit')}</button>`
+        norm(word).includes(q) || norm(term(word)).includes(q)
+          ? `<button data-word="${i}"><strong>${esc(term(word))}</strong><small>${counts.get(word)?.size || 0} ${uiText('tyt.')}</small>${icon('edit')}</button>`
           : '',
       )
       .join('');
@@ -220,46 +225,53 @@ function dictionaryPanel(k = 'genre') {
   }
   $('#normalize').onclick = () => {
     const changes = db.dict[k].map((x) => [x, canon(k, x)]).filter(([x, y]) => x !== y);
-    if (!changes.length) return ($('#dictEdit').textContent = 'Nazwy są już spójne.');
-    if (confirm('Połączyć nazwy w całej bibliotece?\n' + changes.map(([x, y]) => x + ' → ' + y).join('\n')))
+    if (!changes.length) return ($('#dictEdit').textContent = uiText('Nazwy są już spójne.'));
+    if (
+      confirm(
+        `${uiText('Połączyć nazwy w całej bibliotece?')}
+` + changes.map(([x, y]) => x + ' → ' + y).join('\n'),
+      )
+    )
       process((x) => canon(k, x));
   };
   $('#addWord').onclick = () => editWord('');
   function editWord(old) {
     $('#dictEdit').innerHTML =
-      `<form id="editWord"><div class="newGroup"><input name="word" maxlength="70" required placeholder="Nowa nazwa" value="${esc(old)}"><button class="btn primary">Zapisz</button>${old ? '<button type="button" class="btn" id="dropWord">Usuń</button>' : ''}</div>
-  ${old ? selectField('merge', 'Połącz z', '', samePairs(db.dict[k].filter((x) => x !== old)), 'Pozostaw osobno') : ''}<div class="rangeError"></div></form>`;
+      `<form id="editWord"><div class="newGroup"><input name="word" maxlength="70" required placeholder="${uiText('Nowa nazwa')}" value="${esc(old)}"><button class="btn primary">${uiText('Zapisz')}</button>${old ? `<button type="button" class="btn" id="dropWord">${uiText('Usuń')}</button>` : ''}</div>
+  ${old ? selectField('merge', uiText('Połącz z'), '', samePairs(db.dict[k].filter((x) => x !== old)), uiText('Pozostaw osobno')) : ''}<div class="rangeError"></div></form>`;
     let form = $('#editWord');
     form.elements.word.focus();
     if (old)
       $('#dropWord').onclick = () => {
         if (counts.has(old))
-          return ($('#dictEdit .rangeError').textContent =
-            'Ta pozycja jest używana. Najpierw połącz ją z inną.');
-        if (confirm('Usunąć „' + old + '”?')) process((x) => (x === old ? '' : x));
+          return ($('#dictEdit .rangeError').textContent = uiText(
+            'Ta pozycja jest używana. Najpierw połącz ją z inną.',
+          ));
+        if (confirm(uiText('Usunąć „') + old + '”?')) process((x) => (x === old ? '' : x));
       };
     form.onsubmit = (e) => {
       e.preventDefault();
       const merge = form.elements.merge?.value;
       let name = merge || form.elements.word.value.trim().replace(/\s+/g, ' ');
       if (k === 'mediaType' && ['film', 'serial'].includes(slug(name)))
-        return ($('#dictEdit .rangeError').textContent = 'Film i Serial są typami wbudowanymi.');
-      if (!name || /[,;]/.test(name)) return ($('#dictEdit .rangeError').textContent = 'Wpisz jedną nazwę.');
+        return ($('#dictEdit .rangeError').textContent = uiText('Film i Serial są typami wbudowanymi.'));
+      if (!name || /[,;]/.test(name))
+        return ($('#dictEdit .rangeError').textContent = uiText('Wpisz jedną nazwę.'));
       if (!merge && db.dict[k].some((w) => w !== old && slug(w) === slug(name)))
-        return ($('#dictEdit .rangeError').textContent = 'Ta nazwa już istnieje.');
+        return ($('#dictEdit .rangeError').textContent = uiText('Ta nazwa już istnieje.'));
       if (!old) {
         db.dict[k].push(canon(k, name));
         db.dict[k] = unique(db.dict[k]);
         save();
         return dictionaryPanel(k);
       }
-      if (confirm('Zmienić „' + old + '” na „' + name + '” we wszystkich wpisach?'))
+      if (confirm(uiText('Zmienić „') + old + '” na „' + name + '” we wszystkich wpisach?'))
         process((x) => (x === old ? name : x));
     };
   }
 }
 function choiceWidget(k, label) {
-  return `<div class="choice" data-dict="${k}"><span>${label}</span><div class="tokens"></div><input type="search" aria-label="Wyszukaj · ${label}" placeholder="Wybierz z listy…" autocomplete="off"><div class="choices" hidden></div></div>`;
+  return `<div class="choice" data-dict="${k}"><span>${label}</span><div class="tokens"></div><input type="search" aria-label="${uiText('Wyszukaj')} · ${label}" placeholder="${uiText('Wybierz z listy…')}" autocomplete="off"><div class="choices" hidden></div></div>`;
 }
 function setupChoices(form, m) {
   const selected = {};
@@ -273,7 +285,7 @@ function setupChoices(form, m) {
       node.querySelector('.tokens').innerHTML = values
         .map(
           (v, i) =>
-            `<button type="button" data-unset="${i}" title="Usuń z wyboru">${esc(v)} ${icon('close')}</button>`,
+            `<button type="button" data-unset="${i}" title="${uiText('Usuń z wyboru')}">${esc(term(v))} ${icon('close')}</button>`,
         )
         .join('');
       for (const b of node.querySelectorAll('[data-unset]'))
@@ -282,11 +294,13 @@ function setupChoices(form, m) {
           paint();
         };
       const words = unique([...db.dict[k], ...suggestions]).filter(
-        (x) => !values.includes(x) && norm(x).includes(norm(search.value)),
+        (x) =>
+          !values.includes(x) &&
+          (norm(x).includes(norm(search.value)) || norm(term(x)).includes(norm(search.value))),
       );
       menu.innerHTML =
-        words.map((v, i) => `<button type="button" data-option="${i}">${esc(v)}</button>`).join('') ||
-        '<small>Nowe pozycje dodasz w ustawieniach.</small>';
+        words.map((v, i) => `<button type="button" data-option="${i}">${esc(term(v))}</button>`).join('') ||
+        `<small>${uiText('Nowe pozycje dodasz w ustawieniach.')}</small>`;
       for (const b of menu.querySelectorAll('button'))
         b.onclick = () => {
           values.push(words[b.dataset.option]);

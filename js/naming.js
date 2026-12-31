@@ -1,13 +1,13 @@
 'use strict';
-const namingFields = {
-  Oryginalny: 'Tytuł oryginalny',
-  Polski: 'Tytuł polski',
-  Rok: 'Rok produkcji',
-  Numer: 'Numer w kolekcji',
-  Kolekcja: 'Nazwa kolekcji',
-  Jakość: 'Jakość',
-  Odcinek: 'Numer odcinka',
-};
+const namingFields = uiLabels(() => ({
+  Oryginalny: uiText('Tytuł oryginalny'),
+  Polski: uiText('Tytuł polski'),
+  Rok: uiText('Rok produkcji'),
+  Numer: uiText('Numer w kolekcji'),
+  Kolekcja: uiText('Nazwa kolekcji'),
+  Jakość: uiText('Jakość'),
+  Odcinek: uiText('Numer odcinka'),
+}));
 const joins = [' ', ' - ', '_', '.'];
 const brackets = ['', '()', '[]'];
 const maskPart = ({ key, wrap }) => (wrap[0] || '') + '{' + key + '}' + (wrap[1] || '');
@@ -34,12 +34,12 @@ function simpleMask(text) {
 }
 function nameSettings() {
   return `<div class="naming">
- <div class="nameTabs">${tabs({ file: 'Plik wideo', folder: 'Folder filmu', series: 'Folder kolekcji' }, 'file', 'data-mask')}</div>
+ <div class="nameTabs">${tabs({ file: uiText('Plik wideo'), folder: uiText('Folder filmu'), series: uiText('Folder kolekcji') }, 'file', 'data-mask')}</div>
  <div id="maskEditor"></div>
- <section class="setCard rootSettings"><h4>${lc('folder-input')}Foldery docelowe</h4>
- <p class="hint">Przy przenoszeniu CINORA zaproponuje wybrany folder. Możesz go wtedy zmienić. Wybór tutaj zapisuje się od razu i nie przenosi żadnych plików.</p>
- ${['movies', 'shows'].map((k, i) => `<div class="rootLine" data-location="${k}"><b>${lc(i ? 'tv-minimal' : 'film')}${i ? 'Seriale' : 'Filmy'}</b><span>Nie wybrano</span><button class="btn" data-root="${k}">Wybierz folder</button><button class="icon" disabled data-open title="Otwórz w Eksploratorze" aria-label="Otwórz w Eksploratorze">${lc('folder-open')}</button><button class="icon" disabled data-clear title="Wyczyść wybór folderu" aria-label="Wyczyść wybór folderu">${icon('close')}</button></div>`).join('')}</section>
- <div class="actions"><span id="maskNote" role="status"></span><button id="patternDefault" class="btn">${icon('rew')}Przywróć domyślne</button><button id="patternSave" class="btn primary">${icon('save')}Zapisz szablony</button></div></div>`;
+ <section class="setCard rootSettings"><h4>${lc('folder-input')}${uiText('Foldery docelowe')}</h4>
+ <p class="hint">${uiText('Przy przenoszeniu CINORA zaproponuje wybrany folder. Możesz go wtedy zmienić. Wybór tutaj zapisuje się od razu i nie przenosi żadnych plików.')}</p>
+ ${['movies', 'shows'].map((k, i) => `<div class="rootLine" data-location="${k}"><b>${lc(i ? 'tv-minimal' : 'film')}${i ? uiText('Seriale') : uiText('Filmy')}</b><span>${uiText('Nie wybrano')}</span><button class="btn" data-root="${k}">${uiText('Wybierz folder')}</button><button class="icon" disabled data-open title="${uiText('Otwórz w Eksploratorze')}" aria-label="${uiText('Otwórz w Eksploratorze')}">${lc('folder-open')}</button><button class="icon" disabled data-clear title="${uiText('Wyczyść wybór folderu')}" aria-label="${uiText('Wyczyść wybór folderu')}">${icon('close')}</button></div>`).join('')}</section>
+ <div class="actions"><span id="maskNote" role="status"></span><button id="patternDefault" class="btn">${icon('rew')}${uiText('Przywróć domyślne')}</button><button id="patternSave" class="btn primary">${icon('save')}${uiText('Zapisz szablony')}</button></div></div>`;
 }
 function bindNaming() {
   const editor = $('#maskEditor'),
@@ -67,9 +67,9 @@ function bindNaming() {
       episode ? { ...sample, title: 'Szron', originalTitle: 'Szron', year: 2025, ep: 'S01E03' } : sample,
       episode ? { name: 'Szron', entries: { ex: 1 } } : collection,
     );
-    out.textContent = name ? name + (key === 'file' ? '.mkv' : '') : 'Wybierz pola nazwy';
+    out.textContent = name ? name + (key === 'file' ? '.mkv' : '') : uiText('Wybierz pola nazwy');
     note.textContent = Object.keys(maskDefaults).some((k) => draft[k] !== fileOptions()[k])
-      ? 'Niezapisane zmiany'
+      ? uiText('Niezapisane zmiany')
       : '';
   }
   function render() {
@@ -82,29 +82,29 @@ function bindNaming() {
       arr.map((w, i) => `<option value="${w}" ${w === v ? 'selected' : ''}>${labels[i]}</option>`).join('');
     const literal = series && /^\{Kolekcja\} [^{}]+$/.test(draft[key]);
     const manual = advanced || (series && !literal);
-    editor.innerHTML = `<div class="maskControls"><b>${manual ? 'Własny szablon' : series ? 'Nazwa i stały dopisek' : 'Składniki nazwy'}</b>
-   ${!series && !manual ? `<label>Separator<select id="joinNames">${opts(joins, model.sep, ['Spacja', 'Myślnik', 'Podkreślenie', 'Kropka'])}</select></label>` : ''}
-   <button id="editMode" class="textbtn">${icon(manual ? 'sliders' : 'edit')}${manual ? 'Kreator' : 'Edytuj ręcznie'}</button></div>
+    editor.innerHTML = `<div class="maskControls"><b>${manual ? uiText('Własny szablon') : series ? uiText('Nazwa i stały dopisek') : uiText('Składniki nazwy')}</b>
+   ${!series && !manual ? `<label>Separator<select id="joinNames">${opts(joins, model.sep, [uiText('Spacja'), uiText('Myślnik'), uiText('Podkreślenie'), uiText('Kropka')])}</select></label>` : ''}
+   <button id="editMode" class="textbtn">${icon(manual ? 'sliders' : 'edit')}${manual ? uiText('Kreator') : uiText('Edytuj ręcznie')}</button></div>
    ${
      manual
-       ? `<input spellcheck="false" aria-label="Własny szablon" id="rawMask" maxlength="170" value="${esc(draft[key])}"><div class="maskTags">${fields.map((f) => `<button data-token="${f}">${f}</button>`).join('')}</div>
-    <p class="hint">${series ? 'Wpisz nazwę kolekcji za pomocą znacznika i dodaj stały tekst, np. SERIES.' : 'Kliknij znacznik, aby wstawić go w miejscu kursora.'}</p>`
+       ? `<input spellcheck="false" aria-label="${uiText('Własny szablon')}" id="rawMask" maxlength="170" value="${esc(draft[key])}"><div class="maskTags">${fields.map((f) => `<button data-token="${f}">${f}</button>`).join('')}</div>
+    <p class="hint">${series ? uiText('Wpisz nazwę kolekcji za pomocą znacznika i dodaj stały tekst, np. SERIES.') : uiText('Kliknij znacznik, aby wstawić go w miejscu kursora.')}</p>`
        : series
-         ? `<label class="seriesSuffix">Dopisek po nazwie kolekcji<input id="suffix" spellcheck="false" maxlength="159" value="${esc(draft[key].slice(10).trim())}"></label><p class="hint">Dopisek pozwala rozpoznać folder kolekcji przy dodawaniu filmów.</p>`
+         ? `<label class="seriesSuffix">${uiText('Dopisek po nazwie kolekcji')}<input id="suffix" spellcheck="false" maxlength="159" value="${esc(draft[key].slice(10).trim())}"></label><p class="hint">${uiText('Dopisek pozwala rozpoznać folder kolekcji przy dodawaniu filmów.')}</p>`
          : `<div class="maskGrid">${model.rows
              .map(
                ({ key: f, active, wrap }, i) => `<div class="maskRow" data-pos="${i}" draggable="true">
-     <span class="maskGrip" title="Przeciągnij, aby zmienić kolejność">⠿</span>
+     <span class="maskGrip" title="${uiText('Przeciągnij, aby zmienić kolejność')}">⠿</span>
      <label><input type="checkbox" value="${f}" ${active ? 'checked' : ''}>${namingFields[f]}</label>
-     <select aria-label="Nawiasy · ${namingFields[f]}" ${active ? '' : 'disabled'}>${opts(brackets, wrap, ['Brak', '( )', '[ ]'])}</select>
-     ${[-1, 1].map((n) => `<button class="icon" data-step="${n}" ${model.rows[i + n] ? '' : 'disabled'} aria-label="${namingFields[f]} · ${n < 0 ? 'Wcześniej' : 'Później'}">${icon(n < 0 ? 'up' : 'down')}</button>`).join('')}</div>`,
+     <select aria-label="${uiText('Nawiasy')} · ${namingFields[f]}" ${active ? '' : 'disabled'}>${opts(brackets, wrap, [uiText('Brak'), '( )', '[ ]'])}</select>
+     ${[-1, 1].map((n) => `<button class="icon" data-step="${n}" ${model.rows[i + n] ? '' : 'disabled'} aria-label="${namingFields[f]} · ${n < 0 ? uiText('Wcześniej') : uiText('Później')}">${icon(n < 0 ? 'up' : 'down')}</button>`).join('')}</div>`,
              )
              .join('')}</div>`
    }
-   <div class="liveSample"><span>Przykład</span><output aria-live="polite"></output>${series ? '' : '<button id="sampleChange" class="textbtn"></button>'}</div>`;
+   <div class="liveSample"><span>${uiText('Przykład')}</span><output aria-live="polite"></output>${series ? '' : '<button id="sampleChange" class="textbtn"></button>'}</div>`;
     const change = editor.querySelector('#sampleChange');
     const sampleButton = () => {
-      if (change) change.textContent = episodeSample ? 'Pokaż film' : 'Pokaż odcinek';
+      if (change) change.textContent = episodeSample ? uiText('Pokaż film') : uiText('Pokaż odcinek');
     };
     if (change)
       change.onclick = () => {
@@ -127,7 +127,7 @@ function bindNaming() {
       };
       $('#editMode').onclick = () => {
         if (series ? !/^\{Kolekcja\} [^{}]+$/.test(draft[key]) : !simpleMask(draft[key])) {
-          note.textContent = 'Kreator wymaga prostego wzoru. Zachowano Twój zapis.';
+          note.textContent = uiText('Kreator wymaga prostego wzoru. Zachowano Twój zapis.');
           return;
         }
         custom.delete(key);
@@ -242,7 +242,9 @@ function bindNaming() {
         key = k;
         render();
         note.textContent =
-          k === 'series' ? 'Podaj nazwę kolekcji i stały dopisek.' : 'Sprawdź pola i nawiasy w nazwie.';
+          k === 'series'
+            ? uiText('Podaj nazwę kolekcji i stały dopisek.')
+            : uiText('Sprawdź pola i nawiasy w nazwie.');
         return;
       }
     }
@@ -250,13 +252,13 @@ function bindNaming() {
     db.patterns.explicitEpisode = true;
     save().then(
       () => {
-        if (note.isConnected && note.textContent !== 'Błąd zapisu') {
+        if (note.isConnected && note.textContent !== uiText('Błąd zapisu')) {
           preview();
-          if (!note.textContent) note.textContent = 'Zapisano szablony';
+          if (!note.textContent) note.textContent = uiText('Zapisano szablony');
         }
       },
       () => {
-        note.textContent = 'Błąd zapisu';
+        note.textContent = uiText('Błąd zapisu');
       },
     );
   };
@@ -267,7 +269,7 @@ function bindNaming() {
     for (const line of panel.querySelectorAll('[data-location]')) {
       const k = line.dataset.location,
         v = roots[k];
-      line.querySelector('span').textContent = v || 'Nie wybrano';
+      line.querySelector('span').textContent = v || uiText('Nie wybrano');
       for (const [sel, op] of [
         ['root', 'pickRoot'],
         ['open', 'openRoot'],

@@ -77,25 +77,25 @@ async function exportCover(t, automatic = false) {
   if (!desktop || !t?.file || !attached.has(t.file.Code) || (automatic && !db.exportPictures)) return;
   const blob = pictures.get(t.poster)?.blob;
   if (!blob) {
-    if (!automatic) toast('Najpierw wybierz okładkę.');
+    if (!automatic) toast(uiText('Najpierw wybierz okładkę.'));
     return;
   }
   try {
     const path = realPath(t);
     const jpeg = await coverJpeg(blob);
     const written = await desktop.export(path, 'poster', new Uint8Array(await jpeg.arrayBuffer()));
-    if (!written) toast('Zachowano istniejącą okładkę na dysku.');
-    else if (!automatic) toast('Zapisano okładkę obok filmu.');
+    if (!written) toast(uiText('Zachowano istniejącą okładkę na dysku.'));
+    else if (!automatic) toast(uiText('Zapisano okładkę obok filmu.'));
   } catch {
-    toast('Nie udało się zapisać okładki na dysku. Pozostaje w bazie CINORY.');
+    toast(uiText('Nie udało się zapisać okładki na dysku. Pozostaje w bazie CINORY.'));
   }
 }
 function desktopActions(t) {
   if (!desktop || !t.file || !attached.has(t.file.Code)) return '';
   return (
-    opt('externalPlayer', 'play', 'Odtwórz w domyślnym odtwarzaczu') +
-    opt('explore', 'folder', 'Pokaż plik w Eksploratorze') +
-    (t.poster ? opt('exportCover', 'pic', 'Zapisz okładkę obok filmu') : '')
+    opt('externalPlayer', 'play', uiText('Odtwórz w domyślnym odtwarzaczu')) +
+    opt('explore', 'folder', uiText('Pokaż plik w Eksploratorze')) +
+    (t.poster ? opt('exportCover', 'pic', uiText('Zapisz okładkę obok filmu')) : '')
   );
 }
 Object.assign(extraActions, {
@@ -104,7 +104,7 @@ Object.assign(extraActions, {
   exportCover: () => exportCover(target(detail)),
   copyPath: async () => {
     await navigator.clipboard.writeText(realPath(target(detail)));
-    toast('Skopiowano ścieżkę');
+    toast(uiText('Skopiowano ścieżkę'));
   },
 });
 

@@ -1,10 +1,12 @@
-﻿CINORA 0.6.5   /   DamianPPD
+﻿CINORA 0.6.6   /   DamianPPD
 Biblioteka filmów i seriali   •   Projekt dla Windows 11 x64
 
-AKTUALIZACJA Z 0.6.4
+English instructions — README.en.md
 
-1. W wersji 0.6.4 zapisz pełną kopię przez Ctrl+Shift+S i zamknij program.
-2. Rozpakuj CINORA-0.6.5 obok poprzedniej wersji i otwórz CINORA.cmd.
+AKTUALIZACJA Z 0.6.5
+
+1. W wersji 0.6.5 zapisz pełną kopię przez Ctrl+Shift+S i zamknij program.
+2. Rozpakuj CINORA-0.6.6 obok poprzedniej wersji i otwórz CINORA.cmd.
 3. Na tym samym koncie Windows obie wersje korzystają ze wspólnej bazy
    cinora.sqlite w profilu CINORY. Zmiany w katalogu będą w niej zapisywane.
    Kopię .cinora możesz otworzyć przez Ctrl+O.
@@ -14,7 +16,7 @@ i grafiki do SQLite przy pierwszym uruchomieniu z pustą bazą.
 
 PIERWSZE URUCHOMIENIE
 
-1. Rozpakuj cały folder CINORA-0.6.5 z archiwum ZIP na dysk lokalny.
+1. Rozpakuj cały folder CINORA-0.6.6 z archiwum ZIP na dysk lokalny.
 2. Otwórz CINORA.cmd. Zostaw pozostałe pliki w folderze projektu.
 3. Jeśli brakuje środowiska Electron, skrypt pobiera Electron 45.8.3
    dla Windows x64 z repozytorium projektu Electron na GitHubie (około 151 MiB),
@@ -26,7 +28,17 @@ jest elementem aplikacji. Uruchamiaj ją przez CINORA.cmd, żeby korzystać z fu
 Windows. Jeśli pobieranie się nie uda, sprawdź dostęp do GitHuba, wolne miejsce,
 możliwość uruchamiania PowerShell i komunikat w oknie skryptu.
 
-NOWOŚCI W 0.6.5
+NOWOŚCI W 0.6.6
+
+• Ustawienia → Ogólne → Język aplikacji. Wybierz Polski, English lub Systemowy.
+  Zmiana działa od razu. Tryb systemowy wybiera polski dla polskiego systemu
+  i angielski w pozostałych przypadkach.
+• Język danych z TMDB ustawisz niezależnie w zakładce Ogólne lub Metadane.
+  Wybór dotyczy nowych wyszukiwań i pobierania danych. Zapisane opisy zostają.
+• Jeśli widzisz sam plik CINORA.cmd w katalogu tymczasowym, wróć do ZIP-a
+  i wybierz „Wyodrębnij wszystkie”. Uruchom program z rozpakowanego folderu.
+
+WIDOKI I KOLUMNY
 
 • Na kartach filmów i seriali sekcje Produkcja, Kadry i Parametry techniczne
   mają wspólne nagłówki. W szerokim widoku wiersze produkcji mają po 44 px

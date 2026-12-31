@@ -21,7 +21,7 @@ function identify(file) {
   if (match) {
     let title = trimTitle(clean.slice(0, match.index));
     if (!title || /^(sezon|season)\s*\d+$/i.test(title))
-      data.title = inFolder ? parseName(inFolder + '.mkv').title : 'Nieznany serial';
+      data.title = inFolder ? parseName(inFolder + '.mkv').title : uiText('Nieznany serial');
     name = trimTitle(
       clean
         .slice(match.index + match[0].length)
@@ -83,7 +83,7 @@ function mediaWait(v, event, change) {
     let finish = (err) => {
       clearTimeout(timer);
       v['on' + event] = v.onerror = null;
-      err ? fail(Error('Nie udało się odczytać obrazu.')) : ok();
+      err ? fail(Error(uiText('Nie udało się odczytać obrazu.'))) : ok();
     };
     let timer = setTimeout(() => finish(true), 12000);
     v.onerror = () => finish(true);
@@ -113,7 +113,7 @@ async function inspect(m) {
     await mediaWait(v, 'loadedmetadata', () => {
       v.src = videoURL(m);
     });
-    if (!isFinite(v.duration) || v.duration <= 0) throw Error('Nieznana długość.');
+    if (!isFinite(v.duration) || v.duration <= 0) throw Error(uiText('Nieznana długość.'));
     let r = {
       duration: v.duration,
       size: v.videoWidth ? v.videoWidth + ' × ' + v.videoHeight : '',
@@ -160,19 +160,20 @@ async function queueFrames(arr, force = false, report = null) {
       let { m, g, force, report: job } = waiting.shift();
       if (!attached.has(m.file.Code) || g !== generation || !db.files.includes(m)) continue;
       scanning = m;
-      if ($('.foot span')) $('.foot span').textContent = 'Analiza · pozostało ' + (waiting.length + 1);
+      if ($('.foot span'))
+        $('.foot span').textContent = `${uiText('Analiza · pozostało')} ` + (waiting.length + 1);
       if (desktop && !force)
         await sidecars(m, true).catch(() =>
           job
-            ? job.warn('Nie odczytano plików dodatkowych')
-            : toast('Nie udało się wczytać plików towarzyszących'),
+            ? job.warn(uiText('Nie odczytano plików dodatkowych'))
+            : toast(uiText('Nie udało się wczytać plików towarzyszących')),
         );
-      if (job) job.stage('Odczyt parametrów');
+      if (job) job.stage(uiText('Odczyt parametrów'));
       await analyzeTracks(m);
       if (g !== generation || !db.files.includes(m)) continue;
-      if (job && !m.scanned) job.warn('Brak parametrów wideo');
+      if (job && !m.scanned) job.warn(uiText('Brak parametrów wideo'));
       const needFrames = force || (db.auto && !m.frames?.length && !job?.cancelled);
-      if (job && needFrames) job.stage('Tworzenie kadrów');
+      if (job && needFrames) job.stage(uiText('Tworzenie kadrów'));
       if (needFrames)
         try {
           let r = await inspect(m);
@@ -184,13 +185,14 @@ async function queueFrames(arr, force = false, report = null) {
           }
           delete r.frames;
           Object.assign(m, r);
-          if (force) toast(m.frames?.length ? 'Zapisano kadry' : 'Brak obrazu. Sprawdź kodek.');
+          if (force)
+            toast(m.frames?.length ? uiText('Zapisano kadry') : uiText('Brak obrazu. Sprawdź kodek.'));
         } catch {
-          if (force) toast('Brak obrazu. Sprawdź plik i kodek.');
+          if (force) toast(uiText('Brak obrazu. Sprawdź plik i kodek.'));
         }
       if (g !== generation || !db.files.includes(m)) continue;
       if (needFrames) {
-        if (job && !m.frames?.length) job.warn('Nie udało się utworzyć kadrów');
+        if (job && !m.frames?.length) job.warn(uiText('Nie udało się utworzyć kadrów'));
         m.checked = true;
       }
       if (job) continue;
@@ -210,7 +212,7 @@ function frame(index) {
   let shots = shotsFor(target(detail));
   frameIndex = (Number(index) + shots.length) % shots.length;
   modal(
-    `<div id="lightbox"><img src="${img(shots[frameIndex].Src)}" alt="Kadr ${frameIndex + 1}"><div>${button('shotPrev', 'prev', 'Poprzedni kadr')}${frameIndex + 1} / ${shots.length}${button('shotNext', 'next', 'Następny kadr')}</div></div>`,
+    `<div id="lightbox"><img src="${img(shots[frameIndex].Src)}" alt="${uiText('Kadr')} ${frameIndex + 1}"><div>${button('shotPrev', 'prev', uiText('Poprzedni kadr'))}${frameIndex + 1} / ${shots.length}${button('shotNext', 'next', uiText('Następny kadr'))}</div></div>`,
   );
 }
 Object.assign(extraActions, {
@@ -227,7 +229,7 @@ Object.assign(extraActions, {
     const b = $('[data-act="lockShot:' + i + '"]');
     b.innerHTML = icon(f.locked ? 'lock' : 'unlock');
     b.classList.toggle('locked', f.locked);
-    b.title = f.locked ? 'Odblokuj kadr' : 'Zablokuj kadr';
+    b.title = f.locked ? uiText('Odblokuj kadr') : uiText('Zablokuj kadr');
     b.setAttribute('aria-label', b.title);
   },
 });

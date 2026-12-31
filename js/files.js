@@ -28,7 +28,7 @@ function appendFilm(f, job) {
       if (sibling) m.seasonDesc = sibling.seasonDesc;
     }
     series.set(k, m);
-    if (episodes.has(m.uid + m.ep)) job.warn('Powtórzony numer odcinka');
+    if (episodes.has(m.uid + m.ep)) job.warn(uiText('Powtórzony numer odcinka'));
     episodes.add(m.uid + m.ep);
   }
   db.files.push(m);
@@ -39,7 +39,7 @@ async function linkOne(m, play = false, begin = false, seek = null, refresh = fa
   let [f] = await mediaSelection('single');
   if (!f) return;
   if (f.size !== m.file.Size || f.name.toLowerCase() !== m.file.Name.toLowerCase())
-    throw Error('Wybierz ten sam plik co wcześniej. Oczekiwano „' + m.file.Name + '”.');
+    throw Error(uiText('Wybierz ten sam plik co wcześniej. Oczekiwano „') + m.file.Name + '”.');
   attach(m.file.Code, f);
   if (f.path) {
     m.file.Path = f.path;
@@ -57,15 +57,15 @@ async function linkOne(m, play = false, begin = false, seek = null, refresh = fa
 }
 function missing(m, begin, seek) {
   panel(
-    'Nie udało się otworzyć pliku',
-    `<p class="sample">${esc(realPath(m) || m.file.Name)}</p><p class="hint">Sprawdź, czy dysk jest podłączony. Jeśli film jest teraz w innym miejscu, wybierz plik lub przeszukaj folder.</p><button id="linkNow" class="btn primary">${icon('play')}Wybierz ten sam plik</button><button class="btn" data-act="replaceVideo">Podłącz pod nową nazwą</button> ${button('relink', 'folder', 'Przeszukaj folder', 'btn', true)}`,
+    uiText('Nie udało się otworzyć pliku'),
+    `<p class="sample">${esc(realPath(m) || m.file.Name)}</p><p class="hint">${uiText('Sprawdź, czy dysk jest podłączony. Jeśli film jest teraz w innym miejscu, wybierz plik lub przeszukaj folder.')}</p><button id="linkNow" class="btn primary">${icon('play')}${uiText('Wybierz ten sam plik')}</button><button class="btn" data-act="replaceVideo">${uiText('Podłącz pod nową nazwą')}</button> ${button('relink', 'folder', uiText('Przeszukaj folder'), 'btn', true)}`,
   );
   $('#linkNow').onclick = () => run(() => linkOne(m, true, begin, seek));
 }
 function newSession() {
   panel(
-    'Nowa biblioteka',
-    `<p>${storage ? 'Bieżąca biblioteka trafi do kopii w tym profilu.' : 'Zapisz bibliotekę na dysku, zanim rozpoczniesz nową.'}</p>${button('new', 'plus', 'Utwórz pustą bibliotekę', 'btn primary', true)}`,
+    uiText('Nowa biblioteka'),
+    `<p>${storage ? uiText('Bieżąca biblioteka trafi do kopii w tym profilu.') : uiText('Zapisz bibliotekę na dysku, zanim rozpoczniesz nową.')}</p>${button('new', 'plus', uiText('Utwórz pustą bibliotekę'), 'btn primary', true)}`,
   );
 }
 Object.assign(extraActions, {
@@ -77,15 +77,17 @@ Object.assign(extraActions, {
   fresh: newSession,
   new: () => replaceLibrary({ version: 1, demo: false, marks: {}, files: [] }),
   snapshot: (i) => {
-    if (confirm('Przywrócić kopię z ' + new Date(archive[i].at).toLocaleString('pl-PL') + '?'))
+    if (
+      confirm(`${uiText('Przywrócić kopię z')} ` + new Date(archive[i].at).toLocaleString(uiLocale()) + '?')
+    )
       return replaceLibrary(archive[i].state);
   },
   link: () => linkOne(target(detail)),
   refresh: () => {
     let m = target(detail);
     if (m.frames?.length >= 4 && m.frames.slice(0, 4).every((f) => f.locked))
-      return toast('Odblokuj przynajmniej jeden kadr.');
-    if (scanning === m || waiting.some((x) => x.m === m)) return toast('Kadry czekają w kolejce.');
+      return toast(uiText('Odblokuj przynajmniej jeden kadr.'));
+    if (scanning === m || waiting.some((x) => x.m === m)) return toast(uiText('Kadry czekają w kolejce.'));
     return attached.has(m.file.Code) ? queueFrames([m], true) : linkOne(m, false, false, null, true);
   },
 });

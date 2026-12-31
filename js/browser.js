@@ -12,7 +12,7 @@ const img = (s) =>
     : pictures.get(s)?.url || (/^(?:p\d+|hero|still\d)\.webp$/.test(s) ? asset(s) : '');
 const videoURL = (m) => {
   let id = m.file.Code;
-  if (!attached.has(id)) throw Error('Wskaż ponownie plik wideo.');
+  if (!attached.has(id)) throw Error(uiText('Wskaż ponownie plik wideo.'));
   if (attached.get(id).url) return attached.get(id).url;
   if (!videoLinks.has(id)) videoLinks.set(id, URL.createObjectURL(attached.get(id)));
   return videoLinks.get(id);
@@ -56,7 +56,7 @@ function oldLocal(key, value) {
       os = tx.objectStore('filmy');
     let request = value === undefined ? os.get(key) : os.put(value, key);
     tx.oncomplete = () => ok(request.result);
-    tx.onabort = () => fail(tx.error || Error('Brak miejsca w profilu CINORY.'));
+    tx.onabort = () => fail(tx.error || Error(uiText('Brak miejsca w profilu CINORY.')));
   });
 }
 async function digest(blob) {
@@ -72,7 +72,7 @@ function fileBlob(b64) {
         : s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP'
           ? 'image/webp'
           : '';
-  if (!type) throw Error('Nieobsługiwany format grafiki.');
+  if (!type) throw Error(uiText('Nieobsługiwany format grafiki.'));
   let bytes = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
   return new Blob([bytes], { type });
@@ -87,9 +87,9 @@ function base64Image(blob) {
 }
 async function putPicture(blob, expected) {
   if (!blob || blob.size > 10 * 1024 * 1024 || !/^image\/(?:jpeg|png|webp)$/.test(blob.type))
-    throw Error('Wybierz JPG, PNG lub WebP do 10 MB.');
+    throw Error(uiText('Wybierz JPG, PNG lub WebP do 10 MB.'));
   let id = '@' + (await digest(blob));
-  if (expected && expected !== id) throw Error('Uszkodzona grafika w kopii.');
+  if (expected && expected !== id) throw Error(uiText('Uszkodzona grafika w kopii.'));
   if (!pictures.has(id)) {
     await local(id, blob);
     pictures.set(id, { blob, url: URL.createObjectURL(blob) });
@@ -149,6 +149,13 @@ const demoFields = [
   'frames',
 ];
 const originalDemos = structuredClone(demos);
+// Only display localized copy for unedited sample fields. Editors and backups keep the raw values.
+const sampleByKey = new Map(originalDemos.map((m) => [m.key, m]));
+function shownField(m, field) {
+  const raw = m[field],
+    sample = sampleByKey.get((m.next || m).key);
+  return !m.file && sample && raw === sample[field] ? demoText(raw) : raw;
+}
 function rememberDemos() {
   db.notes = Object.fromEntries(
     demos.map((m) => [
@@ -172,14 +179,14 @@ function checked(state) {
     typeof state.marks !== 'object' ||
     Array.isArray(state.marks)
   )
-    throw Error('To nie jest biblioteka CINORY.');
+    throw Error(uiText('To nie jest biblioteka CINORY.'));
   for (let k of ['omit', 'list'])
-    if (state[k] !== undefined && !Array.isArray(state[k])) throw Error('Uszkodzone ustawienia.');
+    if (state[k] !== undefined && !Array.isArray(state[k])) throw Error(uiText('Uszkodzone ustawienia.'));
   if (
     !Array.isArray(state.files) ||
     (state.notes != null && (typeof state.notes !== 'object' || Array.isArray(state.notes)))
   )
-    throw Error('Nieprawidłowa kolekcja.');
+    throw Error(uiText('Nieprawidłowa kolekcja.'));
   if (
     state.patterns &&
     ['file', 'folder', 'series'].some(
@@ -189,7 +196,8 @@ function checked(state) {
     delete state.patterns;
   validateCollections(state);
   validate43(state);
-  if (state.folderBase != null && typeof state.folderBase !== 'string') throw Error('Nieprawidłowa ścieżka.');
+  if (state.folderBase != null && typeof state.folderBase !== 'string')
+    throw Error(uiText('Nieprawidłowa ścieżka.'));
   let ids = new Set();
   for (let m of [...state.files, ...Object.values(state.notes || {})]) {
     if (
@@ -202,7 +210,7 @@ function checked(state) {
         (!Array.isArray(m.frames) ||
           m.frames.some((f) => !f || typeof f.Src !== 'string' || !Number.isFinite(f.At))))
     )
-      throw Error('Nieprawidłowy wpis w bibliotece.');
+      throw Error(uiText('Nieprawidłowy wpis w bibliotece.'));
     for (let k of [
       'name',
       'originalTitle',
@@ -226,7 +234,7 @@ function checked(state) {
       'poster',
       'art',
     ])
-      if (m[k] != null && typeof m[k] !== 'string') throw Error('Uszkodzony opis w pliku.');
+      if (m[k] != null && typeof m[k] !== 'string') throw Error(uiText('Uszkodzony opis w pliku.'));
   }
   for (let m of state.files) {
     for (let k of ['season', 'branches', 'children', 'next', 'aggregate', 'seasons', 'progress']) delete m[k];
@@ -239,7 +247,7 @@ function checked(state) {
       typeof f.Name !== 'string' ||
       ids.has(f.Code)
     )
-      throw Error('Nieprawidłowe dane nagrania.');
+      throw Error(uiText('Nieprawidłowe dane nagrania.'));
     ids.add(f.Code);
   }
   state.vol = Number.isFinite(state.vol) ? Math.max(0, Math.min(1, state.vol)) : 0.65;
@@ -266,10 +274,10 @@ async function api(op, v) {
       v.files.length &&
       (!archive.length || Date.now() - archive[0].at >= pref.days * 86400000)
     )
-      await snapshot(v, 'Automatyczna');
+      await snapshot(v, uiText('Automatyczna'));
     return true;
   }
-  throw Error('Nieobsługiwane działanie.');
+  throw Error(uiText('Nieobsługiwane działanie.'));
 }
 async function migrateProfile() {
   // Write graphics and snapshots before committing the session and migration flag.
@@ -294,8 +302,7 @@ async function migrateProfile() {
 }
 async function init() {
   if (!desktop) {
-    document.body.innerHTML =
-      '<section style="margin:10vh auto;max-width:520px;padding:24px"><h1>CINORA</h1><p>Otwórz plik <b>CINORA.cmd</b> z rozpakowanego folderu projektu, aby uruchomić aplikację Windows.</p></section>';
+    document.body.innerHTML = `<section style="margin:10vh auto;max-width:520px;padding:24px"><h1>CINORA</h1><p>${uiText('Otwórz plik')} <b>CINORA.cmd</b> ${uiText('z rozpakowanego folderu projektu, aby uruchomić aplikację Windows.')}</p></section>`;
     return;
   }
   desktop.onClose(async () => {
@@ -321,13 +328,13 @@ async function init() {
       await preload(state);
     }
     applyState({ State: state });
-    if (!storage) toast('Tryb tymczasowy. Zapisz bibliotekę do pliku przed zamknięciem.');
+    if (!storage) toast(uiText('Tryb tymczasowy. Zapisz bibliotekę do pliku przed zamknięciem.'));
   } catch (err) {
     storage = null;
     document.body.innerHTML =
-      '<section style="margin:10vh auto;max-width:580px;padding:24px"><h1>CINORA</h1><p>Nie udało się wczytać biblioteki. Zapis został wstrzymany, aby chronić dane.</p><p>' +
+      `<section style="margin:10vh auto;max-width:580px;padding:24px"><h1>CINORA</h1><p>${uiText('Nie udało się wczytać biblioteki. Zapis został wstrzymany, aby chronić dane.')}</p><p>` +
       esc(err.message) +
-      '</p><button class="btn" id="retry">Spróbuj ponownie</button></section>';
+      `</p><button class="btn" id="retry">${uiText('Spróbuj ponownie')}</button></section>`;
     $('#retry').onclick = () => location.reload();
   }
 }
@@ -359,20 +366,22 @@ async function packageBlob(state, full) {
 }
 async function exportFile(op) {
   let name =
-    (op === 'light' ? 'Cinora-dane-' : op === 'backup' ? 'Cinora-kopia-' : 'Cinora-') + stamp() + '.cinora';
+    (op === 'light' ? uiText('Cinora-dane-') : op === 'backup' ? uiText('Cinora-kopia-') : 'Cinora-') +
+    stamp() +
+    '.cinora';
   let handle = op === 'save' ? writeTo : null;
   if (!desktop && op === 'saveas' && window.showSaveFilePicker)
     try {
       handle = await showSaveFilePicker({
         suggestedName: name,
-        types: [{ description: 'Biblioteka CINORA', accept: { 'application/json': ['.cinora'] } }],
+        types: [{ description: uiText('Biblioteka CINORA'), accept: { 'application/json': ['.cinora'] } }],
       });
     } catch (e) {
       if (e.name === 'AbortError') return;
     }
   rememberDemos();
   let state = structuredClone(db);
-  panel('Zapis biblioteki', '<p>Przygotowuję plik…</p>');
+  panel(uiText('Zapis biblioteki'), `<p>${uiText('Przygotowuję plik…')}</p>`);
   await writes.catch(() => {});
   let blob = await packageBlob(state, op !== 'light');
   if (desktop) {
@@ -384,7 +393,7 @@ async function exportFile(op) {
       );
       if (ok) {
         if (op.startsWith('save')) writeTo = true;
-        toast('Zapisano plik biblioteki');
+        toast(uiText('Zapisano plik biblioteki'));
       }
     } finally {
       box.close();
@@ -398,10 +407,10 @@ async function exportFile(op) {
     writeTo = handle;
   } else download(blob, name);
   box.close();
-  toast(handle ? 'Zapisano bibliotekę' : 'Przekazano plik do pobrania');
+  toast(handle ? uiText('Zapisano bibliotekę') : uiText('Przekazano plik do pobrania'));
 }
 async function replaceLibrary(state) {
-  if (activeImport) return toast('Zakończ lub anuluj import przed zmianą biblioteki.');
+  if (activeImport) return toast(uiText('Zakończ lub anuluj import przed zmianą biblioteki.'));
   $('#import63')?.remove();
   if (busy) return;
   state = checked(structuredClone(state));
@@ -409,13 +418,13 @@ async function replaceLibrary(state) {
   try {
     await writes.catch(() => {});
     rememberDemos();
-    if (storage) await snapshot(db, 'Przed zmianą');
+    if (storage) await snapshot(db, uiText('Przed zmianą'));
     await preload(state);
     await local('session', state);
     writeTo = null;
     if (desktop) await desktop.forgetSave();
     applyState({ State: state });
-    toast('Biblioteka gotowa');
+    toast(uiText('Biblioteka gotowa'));
   } finally {
     busy = false;
   }
@@ -427,16 +436,18 @@ async function openFile() {
   try {
     doc = JSON.parse(await file.text());
   } catch {
-    throw Error('Wybierz prawidłowy plik .cinora.');
+    throw Error(uiText('Wybierz prawidłowy plik .cinora.'));
   }
-  if (doc.Format !== 'CINORA-1') throw Error('Nieznany format biblioteki.');
+  if (doc.Format !== 'CINORA-1') throw Error(uiText('Nieznany format biblioteki.'));
   checked(doc.State);
   if (
     !confirm(
-      'Otworzyć bibliotekę z pliku ' +
+      `${uiText('Otworzyć bibliotekę z pliku')} ` +
         file.name +
         '? ' +
-        (storage ? 'Bieżąca sesja zostanie w kopiach lokalnych.' : 'Bieżąca sesja zostanie zastąpiona.'),
+        (storage
+          ? uiText('Bieżąca sesja zostanie w kopiach lokalnych.')
+          : uiText('Bieżąca sesja zostanie zastąpiona.')),
     )
   )
     return;

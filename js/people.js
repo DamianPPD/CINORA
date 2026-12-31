@@ -13,11 +13,11 @@ function setupDescriptions() {
     p.classList.add('shortText');
     const b = document.createElement('button');
     b.className = 'textbtn moreText';
-    b.textContent = 'Rozwiń opis';
+    b.textContent = uiText('Rozwiń opis');
     b.setAttribute('aria-expanded', 'false');
     b.onclick = () => {
       const short = p.classList.toggle('shortText');
-      b.textContent = short ? 'Rozwiń opis' : 'Zwiń opis';
+      b.textContent = short ? uiText('Rozwiń opis') : uiText('Zwiń opis');
       b.setAttribute('aria-expanded', String(!short));
       refresh();
     };
@@ -39,7 +39,7 @@ function personLine(m, k, label) {
   const first = arr.slice(0, max).map(render).join(', ');
   return `<div><dt>${label}</dt><dd class="people"><span class="shortNames">${first}</span>${
     arr.length > max
-      ? `<details class="moreNames"><summary title="Pokaż pozostałe osoby"><span>+${arr.length - max}</span><b>Zwiń</b></summary>${arr
+      ? `<details class="moreNames"><summary title="${uiText('Pokaż pozostałe osoby')}"><span>+${arr.length - max}</span><b>${uiText('Zwiń')}</b></summary>${arr
           .slice(max)
           .map((v, i) => render(v, i + max))
           .join(', ')}</details>`
@@ -62,21 +62,21 @@ function personCard(key) {
       .map((x) => x[0])
       .slice(0, 2)
       .join(''),
-  )}</div><div><h2>${esc(name)}</h2><p id="born">${k === 'director' ? 'Reżyseria' : 'Obsada'}</p><div id="personMeta">${token ? '<button id="bio" class="textbtn">Pobierz profil i filmografię</button>' : 'Profil online wymaga tokenu w ustawieniach.'}</div></div></div>
- <div id="life"></div><h3>W mojej bibliotece · ${titles.length}</h3>
+  )}</div><div><h2>${esc(name)}</h2><p id="born">${k === 'director' ? uiText('Reżyseria') : uiText('Obsada')}</p><div id="personMeta">${token ? `<button id="bio" class="textbtn">${uiText('Pobierz profil i filmografię')}</button>` : uiText('Profil online wymaga tokenu w ustawieniach.')}</div></div></div>
+ <div id="life"></div><h3>${uiText('W mojej bibliotece ·')} ${titles.length}</h3>
  <div class="actorTitles">${titles.map((m) => `<button data-act="showRecord:${m.id}">${img(m.poster) ? `<img src="${img(m.poster)}" alt="">` : icon('pic')}<span>${esc(mainTitle(m))}</span><small>${esc(m.year || '')}</small></button>`).join('')}</div>
  <div id="otherWorks"></div></div>`);
   const info = $('#personMeta');
   async function load(id) {
     if (!info.isConnected) return;
-    info.textContent = 'Pobieranie…';
+    info.textContent = uiText('Pobieranie…');
     try {
       if (!id) {
         const hits = await tm('search/person', { query: name });
         if (!info.isConnected) return;
         const people = hits.results.filter((p) => Number.isSafeInteger(p.id)).slice(0, 8);
         if (!people.length) {
-          info.textContent = 'Brak wyników.';
+          info.textContent = uiText('Brak wyników.');
           return;
         }
         info.innerHTML = people
@@ -100,24 +100,27 @@ function personCard(key) {
         $('#portrait').innerHTML = `<img src="${picture(data.profile_path, 'w185')}" alt="">`;
       if (data.biography)
         $('#life').innerHTML =
-          '<details class="fold"><summary>Biografia</summary><p>' + esc(data.biography) + '</p></details>';
+          `<details class="fold"><summary>${uiText('Biografia')}</summary><p>` +
+          esc(data.biography) +
+          '</p></details>';
       const credits = data.combined_credits || {};
       const works = [...(credits.cast || []), ...(credits.crew || []).filter((x) => x.job === 'Director')];
       const dedup = [...new Map(works.map((x) => [x.media_type + '/' + x.id, x])).values()];
       const year = (x) => (x.release_date || x.first_air_date || '').slice(0, 4);
       $('#otherWorks').innerHTML =
-        '<h3>Filmografia · ' +
+        `<h3>${uiText('Filmografia ·')} ` +
         dedup.length +
         '</h3>' +
         dedup
           .sort((a, b) => year(b).localeCompare(year(a)))
           .map((x) => {
             const owned = pool.find((m) => m.tmdb === x.media_type + '/' + x.id);
-            return `<p>${esc(x.title || x.name)} · ${esc(year(x))}${owned ? button('showRecord:' + owned.id, 'check', 'W bibliotece', 'textbtn', true) : ''}</p>`;
+            return `<p>${esc(x.title || x.name)} · ${esc(year(x))}${owned ? button('showRecord:' + owned.id, 'check', uiText('W bibliotece'), 'textbtn', true) : ''}</p>`;
           })
           .join('');
     } catch {
-      if (info.isConnected) info.textContent = 'Nie udało się pobrać profilu. Sprawdź token i połączenie.';
+      if (info.isConnected)
+        info.textContent = uiText('Nie udało się pobrać profilu. Sprawdź token i połączenie.');
     }
   }
   if ($('#bio')) $('#bio').onclick = () => load(person?.id);

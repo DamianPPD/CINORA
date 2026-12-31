@@ -1,4 +1,5 @@
 'use strict';
+const { uiText } = require('../js/i18n.js');
 // Decode one local stream on demand. A seek starts a fresh process at the
 // requested timestamp. PCM is streamed to Chromium, never stored beside a film.
 const { spawn } = require('node:child_process'),
@@ -49,13 +50,13 @@ function audioEngine(profile, protocol, net) {
   };
   async function install() {
     if (await check()) return true;
-    if (!windows) throw Error('Brak FFmpeg');
+    if (!windows) throw Error(uiText('Brak FFmpeg'));
     const response = await net.fetch(
       'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-win32-x64',
     );
-    if (!response.ok) throw Error('Nie udało się pobrać FFmpeg z GitHub.');
+    if (!response.ok) throw Error(uiText('Nie udało się pobrać FFmpeg z GitHub.'));
     const data = Buffer.from(await response.arrayBuffer());
-    if (!valid(data)) throw Error('Niezgodna suma kontrolna FFmpeg.');
+    if (!valid(data)) throw Error(uiText('Niezgodna suma kontrolna FFmpeg.'));
     const tmp = bin + '.' + randomUUID();
     await fs.writeFile(tmp, data, { flag: 'wx' });
     await fs.rename(tmp, bin);
@@ -64,7 +65,7 @@ function audioEngine(profile, protocol, net) {
   }
   function start(filename, { index, seconds }) {
     if (!ready || !Number.isInteger(index) || index < 0 || index > 128 || !(seconds > 0 && seconds < 22000))
-      throw Error('Sprawdź ścieżkę audio, długość filmu i moduł FFmpeg.');
+      throw Error(uiText('Sprawdź ścieżkę audio, długość filmu i moduł FFmpeg.'));
     reset();
     active = {
       filename,

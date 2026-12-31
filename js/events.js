@@ -18,7 +18,7 @@ function act(cmd) {
       else db.list.push(m.key);
       save();
       update(true);
-      toast(saved(m) ? 'Dodano do mojej listy' : 'Usunięto z mojej listy');
+      toast(saved(m) ? uiText('Dodano do mojej listy') : uiText('Usunięto z mojej listy'));
       break;
     case 'panel':
     case 'collapse':
@@ -103,15 +103,15 @@ function act(cmd) {
     case 'random': {
       if (box.open) box.close();
       let pool = items.some((m) => m.file) ? items.filter((m) => m.file) : items;
-      if (!pool.length) return toast('Brak tytułów do losowania.');
+      if (!pool.length) return toast(uiText('Brak tytułów do losowania.'));
       if (pool.length > 1) pool = pool.filter((x) => x !== detail);
       pick(pool[Math.floor(Math.random() * pool.length)]);
       break;
     }
     case 'clear':
       panel(
-        'Wyczyścić historię?',
-        `<p>Usuniesz zapamiętane miejsca odtwarzania, także dla plików z dysku.</p><div class="actions">${button('close', '', 'Anuluj', 'btn', true)}${button('confirm', '', 'Wyczyść', 'btn primary', true)}</div>`,
+        uiText('Wyczyścić historię?'),
+        `<p>${uiText('Usuniesz zapamiętane miejsca odtwarzania, także dla plików z dysku.')}</p><div class="actions">${button('close', '', uiText('Anuluj'), 'btn', true)}${button('confirm', '', uiText('Wyczyść'), 'btn primary', true)}</div>`,
       );
       break;
   }

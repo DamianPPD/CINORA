@@ -2,18 +2,18 @@
 function filters() {
   const src = subset().flatMap(leafs),
     t = technicalFilter,
-    sel = (n, title, values) => selectField(n, title, t[n], samePairs(unique(values)));
+    sel = (n, title, values) => selectField(n, title, t[n], samePairs(unique(values), term));
   const segments = (name, title, options, cur) =>
-    `<div class="seg63"><span>${title}</span><div>${[['', 'Wszystkie'], ...options].map(([v, s]) => `<label><input name="${name}" type="radio" value="${esc(v)}" ${v === (cur || '') ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div></div>`;
+    `<div class="seg63"><span>${title}</span><div>${[['', uiText('Wszystkie')], ...options].map(([v, s]) => `<label><input name="${name}" type="radio" value="${esc(v)}" ${v === (cur || '') ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div></div>`;
   const lookup = (key, title, val, opts, multi = false) =>
-    `<details class="choose63"><summary>${title}<span></span></summary><div><input type="search" aria-label="Szukaj" placeholder="Szukaj…"><section>${(multi
+    `<details class="choose63"><summary>${title}<span></span></summary><div><input type="search" aria-label="${uiText('Szukaj')}" placeholder="${uiText('Szukaj…')}"><section>${(multi
       ? []
       : ['']
     )
       .concat(unique(opts))
       .map(
         (v) =>
-          `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${key}" value="${esc(v)}" ${(multi ? val.split('|').includes(v) : val === v) ? 'checked' : ''}>${esc(v || 'Wszystkie')}</label>`,
+          `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${key}" value="${esc(v)}" ${(multi ? val.split('|').includes(v) : val === v) ? 'checked' : ''}>${esc((key === 'folder' ? v : term(v)) || uiText('Wszystkie'))}</label>`,
       )
       .join('')}</section></div></details>`;
   const facets = Object.entries(fileFacetNames)
@@ -24,29 +24,29 @@ function filters() {
           return k === 'soundCodec' ? splitNames(a) : [a];
         }),
       );
-      return k === 'quality' ? segments(k, label, samePairs(values), t[k]) : sel(k, label, values);
+      return k === 'quality' ? segments(k, label, samePairs(values, term), t[k]) : sel(k, label, values);
     })
     .join('');
   panel(
-    'Filtry',
+    uiText('Filtry'),
     `<form id="filterForm"><div class="filterBody63">
- <section><h3>${lc('clapperboard')} Film i serial</h3>
- ${segments('status', 'Stan oglądania', Object.entries(stateLabels), progressFilter)}
- <div class="filterRow">${lookup('genre', 'Gatunek', genre, src.flatMap(genresOf), true)}${lookup(
+ <section><h3>${lc('clapperboard')} ${uiText('Film i serial')}</h3>
+ ${segments('status', uiText('Stan oglądania'), Object.entries(stateLabels), progressFilter)}
+ <div class="filterRow">${lookup('genre', uiText('Gatunek'), genre, src.flatMap(genresOf), true)}${lookup(
    'country',
-   'Kraj produkcji',
+   uiText('Kraj produkcji'),
    countryFilter,
    src.flatMap((x) => splitNames(x.country)),
  )}
- ${selectField('version', 'Wersja', versionFilter, [...samePairs(unique([...db.dict.audio, 'Napisy'])), ['unknown', 'Nie podano']])}
- <label>Ocena od<input name="rating" type="number" step=".1" min="0" max="10" value="${esc(t.rating || '')}" placeholder="0 – 10"></label>
- ${['yearFrom', 'yearTo'].map((k, i) => `<label>Rok ${i ? 'do' : 'od'}<input type="number" min="1800" max="9999" name="${k}" value="${esc(t[k] || '')}" placeholder="Bez ograniczeń"></label>`).join('')}${selectField(
+ ${selectField('version', uiText('Wersja'), versionFilter, [...samePairs(unique([...db.dict.audio, 'Napisy']), term), ['unknown', uiText('Nie podano')]])}
+ <label>${uiText('Ocena od')}<input name="rating" type="number" step=".1" min="0" max="10" value="${esc(t.rating || '')}" placeholder="0 – 10"></label>
+ ${['yearFrom', 'yearTo'].map((k, i) => `<label>${uiText('Rok')} ${i ? uiText('do') : uiText('od')}<input type="number" min="1800" max="9999" name="${k}" value="${esc(t[k] || '')}" placeholder="${uiText('Bez ograniczeń')}"></label>`).join('')}${selectField(
    'source',
-   'Źródło',
+   uiText('Źródło'),
    t.source,
    [
-     ['local', 'Pliki z dysku'],
-     ['demo', 'Przykłady'],
+     ['local', uiText('Pliki z dysku')],
+     ['demo', uiText('Przykłady')],
    ],
  )}</div>${
    src.some((m) => m.folder)
@@ -58,10 +58,10 @@ function filters() {
        )
      : ''
  }</section>
- <section><h3>${lc('monitor-play')} Obraz i dźwięk</h3><div class="filterRow">${facets}
+ <section><h3>${lc('monitor-play')} ${uiText('Obraz i dźwięk')}</h3><div class="filterRow">${facets}
  </div>
  ${sizeFields()}</section></div>
- <div class="actions"><button type="button" class="btn" id="clear63">Wyczyść</button><button type="button" data-act="close" class="btn">Anuluj</button><button type="submit" class="btn primary"></button></div></form>`,
+ <div class="actions"><button type="button" class="btn" id="clear63">${uiText('Wyczyść')}</button><button type="button" data-act="close" class="btn">${uiText('Anuluj')}</button><button type="submit" class="btn primary"></button></div></form>`,
   );
   const f = $('#filterForm'),
     submit = f.querySelector('[type=submit]'),
@@ -92,15 +92,15 @@ function filters() {
       prev = [technicalFilter, sizeFilter, genre, countryFilter, versionFilter, progressFilter, folderFilter];
     for (const d of lists)
       d.querySelector('summary span').textContent =
-        Array.from(d.querySelectorAll(':checked'), (x) => x.value)
+        Array.from(d.querySelectorAll(':checked'), (x) => (x.name === 'folder' ? x.value : term(x.value)))
           .filter(Boolean)
-          .join(', ') || 'Wszystkie';
-    submit.textContent = 'Sprawdź zakres';
+          .join(', ') || uiText('Wszystkie');
+    submit.textContent = uiText('Sprawdź zakres');
     submit.disabled = true;
     $('.rangeError').textContent = '';
     if (!f.checkValidity()) return;
     if (fd.get('yearFrom') && fd.get('yearTo') && +fd.get('yearFrom') > +fd.get('yearTo')) {
-      $('.rangeError').textContent = 'Sprawdź kolejność lat.';
+      $('.rangeError').textContent = uiText('Sprawdź kolejność lat.');
       return;
     }
     if (!getSizeFields(fd)) return;
@@ -122,7 +122,7 @@ function filters() {
       return;
     }
     try {
-      submit.textContent = 'Pokaż wyniki (' + results(true) + ')';
+      submit.textContent = uiText('Pokaż wyniki (') + results(true) + ')';
       submit.disabled = false;
     } finally {
       [technicalFilter, sizeFilter, genre, countryFilter, versionFilter, progressFilter, folderFilter] = prev;

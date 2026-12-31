@@ -57,7 +57,7 @@ function chartIcon(f, name) {
 function watchRing(w, n) {
   const a = w[0].pct,
     b = w[1].pct + a;
-  return `<div class="ring63" style="--s:${a}%;--p:${b}%" aria-label="Liczba tytułów ${n}"><span>${n}</span></div>`;
+  return `<div class="ring63" style="--s:${a}%;--p:${b}%" aria-label="${uiText('Liczba tytułów')} ${n}"><span>${n}</span></div>`;
 }
 function refineStats() {
   const icons = ['clapperboard', 'tv-minimal', 'library-big', 'play-square', 'files', 'hard-drive', 'timer'];

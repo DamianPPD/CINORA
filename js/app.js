@@ -67,22 +67,22 @@ const button = (act, ic, label, cl = 'icon', show = false) =>
   `<button class="${cl}" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}">${ic ? icon(ic) : ''}${show ? esc(label) : ''}</button>`;
 const opt = (act, ic, text, mini = '') =>
   `<button class="option" data-act="${act}">${icon(ic)}${text}<small>${mini}</small></button>`;
-const navs = {
-  start: 'Wszystkie',
-  movies: 'Filmy',
-  shows: 'Seriale',
-  groups: 'Kolekcje',
-  list: 'Moja lista',
-  history: 'Historia',
-  stats: 'Statystyki',
-};
-const titles = {
+const navs = uiLabels(() => ({
+  start: uiText('Wszystkie'),
+  movies: uiText('Filmy'),
+  shows: uiText('Seriale'),
+  groups: uiText('Kolekcje'),
+  list: uiText('Moja lista'),
+  history: uiText('Historia'),
+  stats: uiText('Statystyki'),
+}));
+const titles = uiLabels(() => ({
   ...navs,
-  start: 'Biblioteka',
-  local: 'Z dysku',
-  new: 'Ostatnio dodane',
-  search: 'Wyniki wyszukiwania',
-};
+  start: uiText('Biblioteka'),
+  local: uiText('Z dysku'),
+  new: uiText('Ostatnio dodane'),
+  search: uiText('Wyniki wyszukiwania'),
+}));
 $('#nav').innerHTML = Object.entries(navs)
   .map(([k, v]) => `<button data-go="${k}">${v}</button>`)
   .join('');
@@ -308,7 +308,7 @@ const norm = (t) =>
     .replace(/\p{Diacritic}/gu, '')
     .replaceAll('ł', 'l');
 function modal(html) {
-  box.innerHTML = button('close', 'close', 'Zamknij', 'icon close') + html;
+  box.innerHTML = button('close', 'close', uiText('Zamknij'), 'icon close') + html;
   if (!box.open) box.showModal();
   box.scrollTop = 0;
 }
@@ -320,7 +320,7 @@ let idle,
   localURL,
   subURL,
   lastWrite = 0;
-const fits = ['Dopasuj', '16:9', 'Wypełnij', 'Rozciągnij'],
+const fits = uiLabels(() => [uiText('Dopasuj'), '16:9', uiText('Wypełnij'), uiText('Rozciągnij')]),
   rates = [1, 1.25, 1.5, 1.75, 2, 0.5, 0.75];
 function wake() {
   clearTimeout(idle);
@@ -378,7 +378,7 @@ function sound() {
 function playState() {
   if (!playing) return;
   $('#toggle').innerHTML = icon(video.paused ? 'play' : 'pause');
-  $('#toggle').setAttribute('aria-label', video.paused ? 'Odtwórz' : 'Pauza');
+  $('#toggle').setAttribute('aria-label', video.paused ? uiText('Odtwórz') : uiText('Pauza'));
   wake();
 }
 async function playMovie(m, begin = false, seek = null) {
@@ -396,11 +396,11 @@ async function playMovie(m, begin = false, seek = null) {
   $('#titlecard').textContent = m.file ? '' : m.title;
   $('#titlecard').style.opacity = 0;
   $('#phead').innerHTML =
-    button('stop', 'prev', 'Powrót do filmoteki') +
-    `<strong>${esc([m.title, m.ep, m.name].filter(Boolean).join(' · '))}</strong>` +
+    button('stop', 'prev', uiText('Powrót do filmoteki')) +
+    `<strong>${esc([m.title, m.ep, shownField(m, 'name')].filter(Boolean).join(' · '))}</strong>` +
     (!m.file ? '<span class="tag">Demo · 24 s</span>' : '');
   $('#bar').innerHTML =
-    `<input type="range" min="0" max="1000" value="0" id="seek" aria-label="Pozycja nagrania"><div class="row"><button id="toggle" data-act="toggle" title="Odtwórz / pauza (Spacja)">${icon('pause')}</button><button class="jump" data-act="rew" aria-label="Cofnij 10 sekund">${icon('rew')}<span>10</span></button><button class="jump" data-act="fwd" aria-label="Przewiń 10 sekund">${icon('fwd')}<span>10</span></button><button id="mute" data-act="mute" title="Wycisz (M)" aria-label="Wycisz">${icon('vol')}</button><input id="vol" type="range" min="0" max="1" step=".01" aria-label="Głośność"><span id="clock">00:00</span><div class="spacer"></div><button id="openSound" data-act="soundPanel" title="Ścieżka i wyjście audio">${lc('headphones')} Audio</button><button id="rate"  data-act="rate" title="Prędkość">1×</button><button id="fit" data-act="fit" title="Proporcje (A)"></button>${button('subs', 'cc', 'Wczytaj napisy SRT lub VTT')}${button('full', 'full', 'Pełny ekran (F)')}</div>`;
+    `<input type="range" min="0" max="1000" value="0" id="seek" aria-label="${uiText('Pozycja nagrania')}"><div class="row"><button id="toggle" data-act="toggle" title="${uiText('Odtwórz / pauza (Spacja)')}">${icon('pause')}</button><button class="jump" data-act="rew" aria-label="${uiText('Cofnij 10 sekund')}">${icon('rew')}<span>10</span></button><button class="jump" data-act="fwd" aria-label="${uiText('Przewiń 10 sekund')}">${icon('fwd')}<span>10</span></button><button id="mute" data-act="mute" title="${uiText('Wycisz (M)')}" aria-label="${uiText('Wycisz')}">${icon('vol')}</button><input id="vol" type="range" min="0" max="1" step=".01" aria-label="${uiText('Głośność')}"><span id="clock">00:00</span><div class="spacer"></div><button id="openSound" data-act="soundPanel" title="${uiText('Ścieżka i wyjście audio')}">${lc('headphones')} Audio</button><button id="rate"  data-act="rate" title="${uiText('Prędkość')}">1×</button><button id="fit" data-act="fit" title="${uiText('Proporcje (A)')}"></button>${button('subs', 'cc', uiText('Wczytaj napisy SRT lub VTT'))}${button('full', 'full', uiText('Pełny ekran (F)'))}</div>`;
   $('#seek').oninput = (e) => {
     if (isFinite(video.duration)) video.currentTime = (video.duration * e.target.value) / 1000;
     wake();
@@ -421,11 +421,12 @@ async function playMovie(m, begin = false, seek = null) {
 
   video.onerror = () => {
     $('#issue').hidden = false;
-    $('#issue').textContent =
-      'Nie można odtworzyć nagrania. Wróć do filmu i wybierz z menu ⋯ opcję „Odtwórz w domyślnym odtwarzaczu”.';
+    $('#issue').textContent = uiText(
+      'Nie można odtworzyć nagrania. Wróć do filmu i wybierz z menu ⋯ opcję „Odtwórz w domyślnym odtwarzaczu”.',
+    );
   };
   video.src = m.file ? videoURL(m) : asset('intro.webm');
-  autoSubs(m).catch(() => flash('Sprawdź napisy obok pliku'));
+  autoSubs(m).catch(() => flash(uiText('Sprawdź napisy obok pliku')));
   video.play().catch(() => {
     playState();
   });
@@ -470,9 +471,9 @@ screenBox.onpointerdown = wake;
 function full() {
   if (document.fullscreenElement) document.exitFullscreen();
   else if (screenBox.requestFullscreen)
-    screenBox.requestFullscreen().catch(() => flash('Pełny ekran jest niedostępny w tym widoku.'));
+    screenBox.requestFullscreen().catch(() => flash(uiText('Pełny ekran jest niedostępny w tym widoku.')));
   else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-  else flash('Pełny ekran niedostępny');
+  else flash(uiText('Pełny ekran niedostępny'));
 }
 function toggle() {
   if (video.paused) video.play().catch(() => {});
@@ -495,21 +496,21 @@ $('#subs').onchange = async (e) => {
 async function loadSub(f, m) {
   let text = (await f.text()).replace(/^\uFEFF/, '').replace(/\r/g, '');
   if (!playing || m !== playing) return;
-  if (!text.includes('-->')) return flash('Nie udało się odczytać napisów.');
+  if (!text.includes('-->')) return flash(uiText('Nie udało się odczytać napisów.'));
   if (!text.startsWith('WEBVTT')) text = 'WEBVTT\n\n' + text.replace(/(\d\d:\d\d:\d\d),(\d{3})/g, '$1.$2');
   if (subURL) URL.revokeObjectURL(subURL);
   let t = document.createElement('track');
   t.kind = 'subtitles';
-  t.label = 'Napisy';
+  t.label = uiText('Napisy');
   t.srclang = 'pl';
   t.default = true;
   t.src = subURL = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
-  t.onload = () => flash('Wczytano napisy');
-  t.onerror = () => flash('Błąd napisów');
+  t.onload = () => flash(uiText('Wczytano napisy'));
+  t.onerror = () => flash(uiText('Błąd napisów'));
   video.replaceChildren(t);
   t.track.mode = 'showing';
   let b = $('#bar [data-act="subs"]');
-  b.title = 'Wyłącz napisy';
+  b.title = uiText('Wyłącz napisy');
   b.setAttribute('aria-label', b.title);
   b.classList.add('saved');
 }
@@ -552,10 +553,10 @@ function playerAction(a) {
       if (video.querySelector('track')) {
         video.replaceChildren();
         let b = $('#bar [data-act="subs"]');
-        b.title = 'Wczytaj napisy SRT lub VTT';
+        b.title = uiText('Wczytaj napisy SRT lub VTT');
         b.setAttribute('aria-label', b.title);
         b.classList.remove('saved');
-        flash('Wyłączono napisy');
+        flash(uiText('Wyłączono napisy'));
       } else $('#subs').click();
       break;
   }
@@ -573,14 +574,18 @@ Object.assign(icons, {
 });
 const small = matchMedia('(max-width: 760px)');
 const statusOf = (m) => (mark(m)?.p >= 1 ? 'seen' : mark(m)?.p > 0 ? 'active' : 'unseen');
-const stateLabels = { active: 'W trakcie', seen: 'Obejrzane', unseen: 'Nieoglądane' };
+const stateLabels = uiLabels(() => ({
+  active: uiText('W trakcie'),
+  seen: uiText('Obejrzane'),
+  unseen: uiText('Nieoglądane'),
+}));
 const duration = (m) => (m.file ? m.duration || 0 : m.min * 60);
 const lengthText = (m) =>
   !duration(m)
     ? '—'
     : duration(m) < 60
       ? time(duration(m))
-      : (duration(m) >= 3600 ? Math.floor(duration(m) / 3600) + ' godz. ' : '') +
+      : (duration(m) >= 3600 ? Math.floor(duration(m) / 3600) + ` ${uiText('godz.')} ` : '') +
         Math.floor((duration(m) % 3600) / 60) +
         ' min';
 const category = (m) => (m.file ? m.genre || m.g1 : m.g1);
@@ -590,8 +595,8 @@ const value = (m, col) => {
   return (
     {
       uid: m.uid,
-      genre: movieGenre(m),
-      country: m.country || '',
+      genre: term(movieGenre(m)),
+      country: term(m.country) || '',
       version: audioLabel(m) === '—' ? '' : audioLabel(m),
       title: m.title,
       year: Number(m.year) || 0,
@@ -602,7 +607,7 @@ const value = (m, col) => {
       director: m.director || '',
       cast: m.cast || '',
       originalTitle: m.originalTitle || m.title,
-      mediaType: typeName(m),
+      mediaType: term(typeName(m)),
       resolution: m.size || m.quality || '',
       bytes: totalBytes(m),
       fileName: m.file?.Name || '',
@@ -616,7 +621,11 @@ const value = (m, col) => {
     }[col] ?? ''
   );
 };
-const collator = new Intl.Collator('pl', { numeric: true, sensitivity: 'base' });
+const sortLocale = () => new Intl.Collator(uiLocale(), { numeric: true, sensitivity: 'base' });
+let collator = sortLocale();
+uiRefreshers.push(() => {
+  collator = sortLocale();
+});
 
 const audioChoices = ['Lektor', 'Dubbing', 'Oryginał'];
 const countries = [
@@ -641,7 +650,7 @@ const variants = [1, 0, 2, 2, 2, 1, 0, 0, 0, 1, 2, 2, 0, 1, 2, 0];
 const numberText = (n) => String(n).padStart(3, '0');
 const epCode = (s, e) => 'S' + String(+s).padStart(2, '0') + 'E' + String(+e).padStart(2, '0');
 const isShow = (m) => (m.kind ? m.kind === 'show' : !!m.ep);
-const audioLabel = (m) => [m.audio, m.subs ? 'Napisy' : ''].filter(Boolean).join(' + ') || '—';
+const audioLabel = (m) => [term(m.audio), m.subs ? uiText('Napisy') : ''].filter(Boolean).join(' + ') || '—';
 const movieGenre = (m) => m.genre ?? (m.file ? '' : m.g1);
 const episodePattern = /\b(?:s(\d{1,2})[\s.-]*e(\d{1,3})|(\d{1,2})x(\d{1,3}))\b/i;
 function parseName(filename) {
@@ -700,42 +709,42 @@ const sampleCredits = [
 ];
 for (let [i, m] of movies.entries()) [m.director, m.cast] = sampleCredits[i];
 
-const extraCols = [
-  ['originalTitle', 'Tytuł oryginalny'],
-  ['director', 'Reżyseria'],
-  ['cast', 'Obsada'],
-  ['mediaType', 'Typ'],
-  ['language', 'Język'],
-  ['group', 'Kolekcje'],
-  ['seasonCount', 'Sezony'],
-  ['episodeCount', 'Odcinki'],
-  ['resolution', 'Rozdzielczość'],
-  ['quality', 'Jakość'],
-  ['codec', 'Kodek wideo'],
-  ['soundCodec', 'Kodek audio'],
-  ['fps', 'Klatki/s'],
-  ['aspect', 'Proporcje'],
-  ['bytes', 'Rozmiar'],
-  ['fileName', 'Nazwa pliku'],
+const extraCols = uiLabels(() => [
+  ['originalTitle', uiText('Tytuł oryginalny')],
+  ['director', uiText('Reżyseria')],
+  ['cast', uiText('Obsada')],
+  ['mediaType', uiText('Typ')],
+  ['language', uiText('Język')],
+  ['group', uiText('Kolekcje')],
+  ['seasonCount', uiText('Sezony')],
+  ['episodeCount', uiText('Odcinki')],
+  ['resolution', uiText('Rozdzielczość')],
+  ['quality', uiText('Jakość')],
+  ['codec', uiText('Kodek wideo')],
+  ['soundCodec', uiText('Kodek audio')],
+  ['fps', uiText('Klatki/s')],
+  ['aspect', uiText('Proporcje')],
+  ['bytes', uiText('Rozmiar')],
+  ['fileName', uiText('Nazwa pliku')],
   ['folder', 'Folder'],
-];
+]);
 const defaultOmit = () => [
   'uid',
   ...extraCols.map(([k]) => k).filter((k) => !['bytes', 'resolution', 'originalTitle', 'group'].includes(k)),
 ];
-const allCols = [
+const allCols = uiLabels(() => [
   ['uid', 'ID'],
-  ['title', 'Tytuł polski'],
-  ['genre', 'Gatunek'],
-  ['year', 'Rok'],
-  ['country', 'Kraj'],
-  ['version', 'Wersja'],
-  ['length', 'Czas'],
-  ['score', 'Ocena'],
+  ['title', uiText('Tytuł polski')],
+  ['genre', uiText('Gatunek')],
+  ['year', uiText('Rok')],
+  ['country', uiText('Kraj')],
+  ['version', uiText('Wersja')],
+  ['length', uiText('Czas')],
+  ['score', uiText('Ocena')],
   ['format', 'Format'],
-  ['progress', 'Postęp'],
+  ['progress', uiText('Postęp')],
   ...extraCols,
-];
+]);
 const columns = () => orderedColumns();
 const filmIcon =
   '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16m9-16v16M3 9h4.5M3 15h4.5m9-6H21m-4.5 6H21"/>';
@@ -751,7 +760,7 @@ function bindTableSettings() {
     e.preventDefault();
     let fd = new FormData(e.target);
     if (!fd.getAll('visible').some((x) => x === 'title' || x === 'originalTitle'))
-      return ($('#columnsError').textContent = 'Zostaw przynajmniej jeden tytuł.');
+      return ($('#columnsError').textContent = uiText('Zostaw przynajmniej jeden tytuł.'));
     db.density = 'regular';
     db.numberRows = fd.has('numberRows');
     db.omit = allCols.map((c) => c[0]).filter((id) => !fd.getAll('visible').includes(id));
@@ -773,7 +782,7 @@ function showNav() {
 function render() {
   if (specialPage()) return renderDashboard();
   showNav();
-  main.innerHTML = `<div class="collection"><div class="toolbar"><div class="heading"><h1>${titles[page]}</h1><span id="count"></span></div><div class="options"><label class="find">${icon('search')}<input type="search" id="query" placeholder="Szukaj…" title="Tytuł, aktor, rok, gatunek, kolekcja, folder, ID lub rozmiar. Przykłady — > 5 GB, 700 MB – 2 GB, Batman > 1 GB" aria-label="Szukaj w bibliotece" value="${esc(q)}"></label>${button('filters', 'filter', 'Filtry', 'aux', true)}<div class="viewSwitch">${button('layout:table', 'backList', 'Tabela', 'aux dice')}${button('layout:grid', 'tiles', 'Okładki', 'aux dice')}</div>${button('view', 'columns', 'Widoczne kolumny', 'aux dice colButton')}${button('random', 'random', 'Wylosuj seans', 'aux dice randomize')}${page === 'history' ? button('clear', 'remove', 'Wyczyść historię', 'aux dice') : ''}</div></div><div id="collectionLine"></div><div class="filterTags"></div><div id="results"></div><div class="foot"></div></div><div id="shade" hidden></div><div id="divider" role="separator" aria-controls="pane" tabindex="0" aria-orientation="vertical" aria-label="Szerokość panelu" title="Przeciągnij krawędź · Dwuklik przywraca domyślną szerokość" hidden></div><aside id="pane" aria-label="Szczegóły tytułu" hidden></aside>`;
+  main.innerHTML = `<div class="collection"><div class="toolbar"><div class="heading"><h1>${titles[page]}</h1><span id="count"></span></div><div class="options"><label class="find">${icon('search')}<input type="search" id="query" placeholder="${uiText('Szukaj…')}" title="${uiText('Tytuł, aktor, rok, gatunek, kolekcja, folder, ID lub rozmiar. Przykłady — > 5 GB, 700 MB – 2 GB, Batman > 1 GB')}" aria-label="${uiText('Szukaj w bibliotece')}" value="${esc(q)}"></label>${button('filters', 'filter', uiText('Filtry'), 'aux', true)}<div class="viewSwitch">${button('layout:table', 'backList', uiText('Tabela'), 'aux dice')}${button('layout:grid', 'tiles', uiText('Okładki'), 'aux dice')}</div>${button('view', 'columns', uiText('Widoczne kolumny'), 'aux dice colButton')}${button('random', 'random', uiText('Wylosuj seans'), 'aux dice randomize')}${page === 'history' ? button('clear', 'remove', uiText('Wyczyść historię'), 'aux dice') : ''}</div></div><div id="collectionLine"></div><div class="filterTags"></div><div id="results"></div><div class="foot"></div></div><div id="shade" hidden></div><div id="divider" role="separator" aria-controls="pane" tabindex="0" aria-orientation="vertical" aria-label="${uiText('Szerokość panelu')}" title="${uiText('Przeciągnij krawędź · Dwuklik przywraca domyślną szerokość')}" hidden></div><aside id="pane" aria-label="${uiText('Szczegóły tytułu')}" hidden></aside>`;
   connectDivider();
   $('#query').oninput = (e) => {
     q = e.target.value;
@@ -784,32 +793,33 @@ function render() {
 }
 function headingHTML() {
   const titles = columns().filter(([k]) => ['originalTitle', 'title'].includes(k));
-  return `<thead><tr>${numbered() ? '<th class="lp63" scope="col">Lp.</th>' : ''}${columns()
+  return `<thead><tr>${numbered() ? `<th class="lp63" scope="col">${uiText('Lp.')}</th>` : ''}${columns()
     .map(
       ([id, label]) =>
-        `<th scope="col" data-field="${id}" class="c-${id}" aria-sort="${sort === id ? (direction === 1 ? 'ascending' : 'descending') : 'none'}"><button data-act="sort:${id}" title="Sortuj według kolumny ${label}">${label}${icon(sort !== id ? 'sort' : direction === 1 ? 'up' : 'down')}</button>${titles.length === 2 && titles[0][0] === id ? button('swapTitle', 'exchange', 'Zamień kolejność tytułów', 'swapTitles') : ''}<span class="grip"  role="separator" aria-label="Szerokość · ${label}" tabindex="0" aria-orientation="vertical" title="Przeciągnij krawędź lub kliknij dwukrotnie, aby dopasować"></span></th>`,
+        `<th scope="col" data-field="${id}" class="c-${id}" aria-sort="${sort === id ? (direction === 1 ? 'ascending' : 'descending') : 'none'}"><button data-act="sort:${id}" title="${uiText('Sortuj według kolumny')} ${label}">${label}${icon(sort !== id ? 'sort' : direction === 1 ? 'up' : 'down')}</button>${titles.length === 2 && titles[0][0] === id ? button('swapTitle', 'exchange', uiText('Zamień kolejność tytułów'), 'swapTitles') : ''}<span class="grip"  role="separator" aria-label="${uiText('Szerokość')} · ${label}" tabindex="0" aria-orientation="vertical" title="${uiText('Przeciągnij krawędź lub kliknij dwukrotnie, aby dopasować')}"></span></th>`,
     )
-    .join('')}<th scope="col" class="c-fav" aria-label="Moja lista"></th></tr></thead>`;
+    .join('')}<th scope="col" class="c-fav" aria-label="${uiText('Moja lista')}"></th></tr></thead>`;
 }
 
 function star(m) {
   return m.score
-    ? `<span class="star" title="${esc(scoreHint(m))}">${icon('star')}${esc(m.score)}</span>`
+    ? `<span class="star" title="${esc(scoreHint(m))}">${icon('star')}${esc(numericLabel(m.score))}</span>`
     : '—';
 }
 function pct(m) {
   return Math.max(1, Math.min(99, Math.round((mark(m)?.p || 0) * 100)));
 }
 function progress(m) {
-  if (statusOf(m) === 'seen') return `<span class="done" title="Obejrzano">${icon('seen')}100%</span>`;
-  if (statusOf(m) === 'unseen') return '<span class="dash" title="Nieoglądane">—</span>';
+  if (statusOf(m) === 'seen')
+    return `<span class="done" title="${uiText('Obejrzano')}">${icon('seen')}100%</span>`;
+  if (statusOf(m) === 'unseen') return `<span class="dash" title="${uiText('Nieoglądane')}">—</span>`;
   return `<div class="progress"><div class="meter"><div style="width:${pct(m)}%"></div></div>${pct(m)}%</div>`;
 }
 function bookmark(m, cls = 'icon') {
   return button(
     'fav:' + m.id,
     'bookmark',
-    saved(m) ? 'Usuń z mojej listy' : 'Dodaj do mojej listy',
+    saved(m) ? uiText('Usuń z mojej listy') : uiText('Dodaj do mojej listy'),
     cls + (saved(m) ? ' saved' : ''),
   );
 }
@@ -826,12 +836,12 @@ function update(keep = false) {
   detail = nodes.get(String(detail?.id));
   let filtered = Boolean(
     hasTechnicalFilter() ||
-      bytesTest() ||
-      genre ||
-      progressFilter ||
-      folderFilter ||
-      countryFilter ||
-      versionFilter,
+    bytesTest() ||
+    genre ||
+    progressFilter ||
+    folderFilter ||
+    countryFilter ||
+    versionFilter,
   );
   main.dataset.density = db.density;
   $('[data-act="filters"]').classList.toggle('lit', filtered);
@@ -844,21 +854,31 @@ function update(keep = false) {
   if (!items.length && small.matches) opened = false;
   let noResults =
     filtered || q
-      ? empty('Brak wyników', 'Zmień zapytanie lub usuń filtry.', 'reset', 'Pokaż wszystkie')
+      ? empty(
+          uiText('Brak wyników'),
+          uiText('Zmień zapytanie lub usuń filtry.'),
+          'reset',
+          uiText('Pokaż wszystkie'),
+        )
       : page === 'list'
         ? empty(
-            'Lista jest pusta',
-            'Kliknij zakładkę obok wybranego tytułu.',
+            uiText('Lista jest pusta'),
+            uiText('Kliknij zakładkę obok wybranego tytułu.'),
             'start',
-            'Przejdź do biblioteki',
+            uiText('Przejdź do biblioteki'),
           )
         : page === 'history'
-          ? '<div class="empty cinemaEmpty"><div class="cinArt seat" aria-hidden="true"></div><h2>Jeszcze nic nie oglądałeś</h2><p>Tutaj znajdziesz ostatnio odtwarzane filmy i seriale.</p><button class="btn primary" data-go="list">Przejdź do mojej listy</button></div>' 
-          : empty('Brak tytułów', 'Wybierz pliki lub folder z filmami.', 'add', 'Dodaj filmy');
+          ? `<div class="empty cinemaEmpty"><div class="cinArt seat" aria-hidden="true"></div><h2>${uiText('Jeszcze nic nie oglądałeś')}</h2><p>${uiText('Tutaj znajdziesz ostatnio odtwarzane filmy i seriale.')}</p><button class="btn primary" data-go="list">${uiText('Przejdź do mojej listy')}</button></div>`
+          : empty(
+              uiText('Brak tytułów'),
+              uiText('Wybierz pliki lub folder z filmami.'),
+              'add',
+              uiText('Dodaj filmy'),
+            );
   $('#results').innerHTML = items.length
     ? db.layout === 'grid'
       ? posterGrid()
-      : `<table class="libraryTable" aria-label="Kolekcja filmowa">${tableCols()}${headingHTML()}<tbody>${items.map(row).join('')}</tbody></table>`
+      : `<table class="libraryTable" aria-label="${uiText('Kolekcja filmowa')}">${tableCols()}${headingHTML()}<tbody>${items.map(row).join('')}</tbody></table>`
     : noResults;
   drawCinemaList(filtered);
   connectTable();
@@ -871,14 +891,14 @@ function update(keep = false) {
     files +
     ' ' +
     (files === 1
-      ? 'plik'
+      ? uiText('plik')
       : files % 10 >= 2 && files % 10 <= 4 && !(files % 100 >= 12 && files % 100 <= 14)
-        ? 'pliki'
-        : 'plików') +
+        ? uiText('pliki')
+        : uiText('plików')) +
     ' · ' +
     formatBytes(bytes);
   $('.foot').innerHTML =
-    `<span>${files ? localSummary : db.demo && roots.length ? 'Dane przykładowe' : 'Biblioteka lokalna'}</span>${filtered ? button('reset', 'close', 'Usuń filtry', 'textbtn', true) : ''}${page === 'local' ? button('start', 'file', 'Cała biblioteka', 'textbtn', true) : db.demo && list().some((m) => m.file) ? button('local', 'folder', 'Z dysku', 'textbtn', true) : ''}<span class="spacer"></span>${items.length ? button('panel', 'side', opened ? 'Ukryj szczegóły' : 'Pokaż szczegóły', 'textbtn', true) : ''}`;
+    `<span>${files ? localSummary : db.demo && roots.length ? uiText('Dane przykładowe') : uiText('Biblioteka lokalna')}</span>${filtered ? button('reset', 'close', uiText('Usuń filtry'), 'textbtn', true) : ''}${page === 'local' ? button('start', 'file', uiText('Cała biblioteka'), 'textbtn', true) : db.demo && list().some((m) => m.file) ? button('local', 'folder', uiText('Z dysku'), 'textbtn', true) : ''}<span class="spacer"></span>${items.length ? button('panel', 'side', opened ? uiText('Ukryj szczegóły') : uiText('Pokaż szczegóły'), 'textbtn', true) : ''}`;
   drawPane(!keep);
 }
 function drawPane(reset = true) {
@@ -900,7 +920,7 @@ function drawPane(reset = true) {
   pane.scrollTop = reset ? 0 : pos;
   let b = $('[data-act="panel"]');
   if (b) {
-    let txt = visible ? 'Ukryj szczegóły' : 'Pokaż szczegóły';
+    let txt = visible ? uiText('Ukryj szczegóły') : uiText('Pokaż szczegóły');
     b.innerHTML = icon(visible ? 'foldPane' : 'openPane') + txt;
     b.title = txt;
     b.setAttribute('aria-label', txt);
@@ -968,7 +988,7 @@ small.addEventListener('change', () => {
   drawPane();
 });
 
-const selectField = (name, title, cur, choices, first = 'Wszystkie') =>
+const selectField = (name, title, cur, choices, first = uiText('Wszystkie')) =>
   `<label>${title}<select name="${name}"><option value="">${first}</option>${choices.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 const unique = (a) => [...new Set(a.filter(Boolean))].sort(collator.compare);
-const samePairs = (arr) => arr.map((x) => [x, x]);
+const samePairs = (arr, display = (x) => x) => arr.map((x) => [x, display(x)]);

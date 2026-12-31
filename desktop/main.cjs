@@ -1,4 +1,5 @@
 'use strict';
+const { uiText } = require('../js/i18n.js');
 const { app, BrowserWindow, dialog, shell, ipcMain, nativeTheme, Menu, screen } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -22,7 +23,7 @@ function persist() {
 }
 let pendingScan;
 async function scanFiles(paths) {
-  if (pendingScan) throw Error('Trwa już wyszukiwanie.');
+  if (pendingScan) throw Error(uiText('Trwa już wyszukiwanie.'));
   const emit = (data) => {
     if (!win.isDestroyed()) win.webContents.send('scan-status', data);
   };
@@ -60,7 +61,8 @@ async function ipc(e, op, p, a, b) {
     e.senderFrame !== win.webContents.mainFrame ||
     e.senderFrame.url !== entry
   )
-    throw Error('Odmowa dostępu');
+    throw Error(uiText('Odmowa dostępu'));
+  if (op === 'language') return require('../js/i18n.js').setLanguage(p);
   if (op === 'report') return require('./reports.cjs').report(win, p);
   if (op === 'organize') return fileOps.handle(p, a);
   if (op === 'audioReady') return audio.check();
@@ -85,10 +87,10 @@ async function ipc(e, op, p, a, b) {
     const result = await dialog.showOpenDialog(win, {
       title:
         p === 'relink'
-          ? 'Znajdź przeniesione filmy'
+          ? uiText('Znajdź przeniesione filmy')
           : folder
-            ? 'Dodaj folder z filmami'
-            : 'Wybierz pliki wideo',
+            ? uiText('Dodaj folder z filmami')
+            : uiText('Wybierz pliki wideo'),
       properties: folder
         ? ['openDirectory']
         : p === 'single'
@@ -98,7 +100,7 @@ async function ipc(e, op, p, a, b) {
         ? []
         : [
             {
-              name: 'Pliki wideo',
+              name: uiText('Pliki wideo'),
               extensions: 'mp4 mov avi mkv m4v webm ts ogv wmv mpg mpeg m2ts flv'.split(' '),
             },
           ],
@@ -120,7 +122,7 @@ async function ipc(e, op, p, a, b) {
     if (!dest) {
       const res = await dialog.showSaveDialog(win, {
         defaultPath: path.basename(p),
-        filters: [{ name: 'Biblioteka CINORA', extensions: ['cinora'] }],
+        filters: [{ name: uiText('Biblioteka CINORA'), extensions: ['cinora'] }],
       });
       if (res.canceled) return false;
       dest = res.filePath;
@@ -135,7 +137,7 @@ async function ipc(e, op, p, a, b) {
     if (b !== null) saveTarget = dest;
     return true;
   }
-  if (!grants.has(p) || !grants.get(p)) throw Error('Wskaż nagranie w bibliotece.');
+  if (!grants.has(p) || !grants.get(p)) throw Error(uiText('Wskaż nagranie w bibliotece.'));
   if (op === 'startAudio') return audio.start(p, a);
   if (op === 'probe') {
     return new Promise((resolve, reject) => {
@@ -144,17 +146,18 @@ async function ipc(e, op, p, a, b) {
       });
       const limit = setTimeout(() => {
         worker.terminate();
-        reject(Error('Przekroczono czas analizy'));
+        reject(Error(uiText('Przekroczono czas analizy')));
       }, 30000);
       worker.once('message', resolve);
       worker.once('error', reject);
       worker.once('exit', () => {
         clearTimeout(limit);
-        reject(Error('Analiza nie powiodła się'));
+        reject(Error(uiText('Analiza nie powiodła się')));
       });
     });
   }
-  if (!(await describeFile(p))) throw Error('Nie znaleziono pliku. Sprawdź dysk lub wskaż nową lokalizację.');
+  if (!(await describeFile(p)))
+    throw Error(uiText('Nie znaleziono pliku. Sprawdź dysk lub wskaż nową lokalizację.'));
   if (op === 'show') return shell.showItemInFolder(p);
   if (op === 'play') {
     const error = await shell.openPath(p);
@@ -167,7 +170,7 @@ async function ipc(e, op, p, a, b) {
     if (ok) await persist();
     return ok;
   }
-  throw Error('Nieznana operacja');
+  throw Error(uiText('Nieznana operacja'));
 }
 let allowClose = false,
   flushing = false;
@@ -189,6 +192,14 @@ async function start() {
     backgroundColor: '#161619',
     icon: path.join(root, 'assets/images/CINORA.ico'),
     webPreferences: {
+      additionalArguments: [
+        '--cinora-locale=' +
+          (/^pl(?:-|$)/i.test(
+            process.env.CINORA_TEST_LOCALE || app.getPreferredSystemLanguages()[0] || app.getSystemLocale(),
+          )
+            ? 'pl'
+            : 'en'),
+      ],
       preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true,
       contextIsolation: true,

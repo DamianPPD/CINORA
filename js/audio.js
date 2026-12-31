@@ -7,13 +7,14 @@ const audioTracks = (m) => (Array.isArray(m?.streams) ? m.streams : []);
 const needsDecoder = (t) => /AC-?3|DTS|TRUEHD|MLP/i.test(t?.format || '');
 const sinkKey = 'cinora.sink';
 async function useSink(element, key = localStorage.getItem(sinkKey) || '') {
-  if (!element.setSinkId && key) throw Error('Użyj miksera głośności Windows, aby ustawić wyjście CINORY.');
+  if (!element.setSinkId && key)
+    throw Error(uiText('Użyj miksera głośności Windows, aby ustawić wyjście CINORY.'));
   if (!element.setSinkId || element.sinkId === key) return;
   try {
     await element.setSinkId(key);
   } catch {
     await element.setSinkId('');
-    if (key) throw Error('Wybrane urządzenie jest niedostępne. Użyto domyślnego.');
+    if (key) throw Error(uiText('Wybrane urządzenie jest niedostępne. Użyto domyślnego.'));
   }
 }
 async function outputs(el) {
@@ -21,17 +22,21 @@ async function outputs(el) {
     (d) => d.kind === 'audiooutput' && d.deviceId && d.deviceId !== 'default',
   );
   el.innerHTML =
-    '<option value="">Domyślne Windows</option>' +
+    `<option value="">${uiText('Domyślne Windows')}</option>` +
     sinks
       .map(
         (d, i) =>
-          '<option value="' + esc(d.deviceId) + '">' + esc(d.label || 'Wyjście ' + (i + 1)) + '</option>',
+          '<option value="' +
+          esc(d.deviceId) +
+          '">' +
+          esc(d.label || `${uiText('Wyjście')} ` + (i + 1)) +
+          '</option>',
       )
       .join('');
   if (!sinks.length) {
     el.insertAdjacentHTML(
       'afterend',
-      '<small>Jeśli brakuje karty, wybierz wyjście dla CINORY w mikserze głośności Windows.</small>',
+      `<small>${uiText('Jeśli brakuje karty, wybierz wyjście dla CINORY w mikserze głośności Windows.')}</small>`,
     );
   }
   const saved = localStorage.getItem(sinkKey);
@@ -73,23 +78,23 @@ async function testTone(output) {
     o.stop(t + 0.7);
     await new Promise((resolve) => (o.onended = resolve));
   } catch {
-    audioMsg('Sprawdź urządzenie i głośność w Windows.');
+    audioMsg(uiText('Sprawdź urządzenie i głośność w Windows.'));
   } finally {
     ctx.close();
   }
 }
 function audioSettings() {
   return `<section class="setCard audioCard">
-   <h4>${lc('volume-2')} Wyjście dźwięku</h4>
-   <p class="hint">Wybierz głośniki lub słuchawki. CINORA zapamięta wybór na tym komputerze.</p>
-   <div class="outputRow"><select id="outDevice" aria-label="Wyjście dźwięku"><option>Domyślne Windows</option></select>
-   <button type="button" class="btn" id="testTone">${lc('audio-lines')}Test dźwięku</button></div>
+   <h4>${lc('volume-2')} ${uiText('Wyjście dźwięku')}</h4>
+   <p class="hint">${uiText('Wybierz głośniki lub słuchawki. CINORA zapamięta wybór na tym komputerze.')}</p>
+   <div class="outputRow"><select id="outDevice" aria-label="${uiText('Wyjście dźwięku')}"><option>${uiText('Domyślne Windows')}</option></select>
+   <button type="button" class="btn" id="testTone">${lc('audio-lines')}${uiText('Test dźwięku')}</button></div>
    <p id="audioMsg" class="hint" role="status"></p></section>
-   <section class="setCard audioCard"><h4>${lc('headphones')} Kodeki audio <small id="decoderState">Sprawdzam…</small></h4>
-   <p class="hint">Moduł FFmpeg umożliwia odtwarzanie AC-3 i DTS w stereo oraz zmianę ścieżki audio.</p>
-   <div class="decoderTools"><button type="button" class="btn" id="installDecoder" hidden>Pobierz FFmpeg</button>
+   <section class="setCard audioCard"><h4>${lc('headphones')} ${uiText('Kodeki audio')} <small id="decoderState">${uiText('Sprawdzam…')}</small></h4>
+   <p class="hint">${uiText('Moduł FFmpeg umożliwia odtwarzanie AC-3 i DTS w stereo oraz zmianę ścieżki audio.')}</p>
+   <div class="decoderTools"><button type="button" class="btn" id="installDecoder" hidden>${uiText('Pobierz FFmpeg')}</button>
    <span id="codecInfo" class="hint" role="status"></span></div>
-   <progress hidden aria-label="Pobieranie i sprawdzanie FFmpeg"></progress></section>`;
+   <progress hidden aria-label="${uiText('Pobieranie i sprawdzanie FFmpeg')}"></progress></section>`;
 }
 async function setupAudio(host = box) {
   const ui = (s) => host.querySelector(s);
@@ -99,36 +104,36 @@ async function setupAudio(host = box) {
     info = ui('#codecInfo'),
     progress = ui('.audioCard progress');
   ui('#testTone').onclick = () => testTone(out);
-  outputs(out).catch(() => audioMsg('Brak listy urządzeń. Użyj miksera Windows.'));
+  outputs(out).catch(() => audioMsg(uiText('Brak listy urządzeń. Użyj miksera Windows.')));
   const status = (ready) => {
     btn.hidden = ready;
-    state.textContent = ready ? 'Gotowy' : 'Brak modułu';
+    state.textContent = ready ? uiText('Gotowy') : uiText('Brak modułu');
     state.classList.toggle('ready', ready);
     info.textContent = ready
-      ? 'Moduł jest dostępny na tym komputerze.'
-      : 'Jednorazowo z GitHuba · 6.1.1 · 79 MB';
+      ? uiText('Moduł jest dostępny na tym komputerze.')
+      : uiText('Jednorazowo z GitHuba · 6.1.1 · 79 MB');
   };
   if (!desktop) {
-    state.textContent = 'Uruchom CINORA.cmd';
+    state.textContent = uiText('Uruchom CINORA.cmd');
     return;
   }
   try {
     status(await desktop.audioReady());
   } catch {
-    state.textContent = 'Nie udało się sprawdzić modułu';
+    state.textContent = uiText('Nie udało się sprawdzić modułu');
     return;
   }
   btn.onclick = async () => {
     btn.disabled = true;
     progress.hidden = false;
-    state.textContent = 'Pobieranie';
-    info.textContent = 'Pobieram i sprawdzam moduł…';
+    state.textContent = uiText('Pobieranie');
+    info.textContent = uiText('Pobieram i sprawdzam moduł…');
     try {
       await desktop.installAudio();
       status(true);
     } catch {
-      state.textContent = 'Błąd pobierania';
-      info.textContent = 'Sprawdź połączenie z GitHubem i spróbuj ponownie.';
+      state.textContent = uiText('Błąd pobierania');
+      info.textContent = uiText('Sprawdź połączenie z GitHubem i spróbuj ponownie.');
       return;
     } finally {
       progress.hidden = true;
@@ -176,7 +181,7 @@ async function selectStream(index) {
       }
     } catch {
       if (epoch === audioEpoch) {
-        audioMsg('Nie udało się uruchomić dźwięku. Wybierz inną ścieżkę.');
+        audioMsg(uiText('Nie udało się uruchomić dźwięku. Wybierz inną ścieżkę.'));
         await selectStream(-1);
       }
       return;
@@ -213,7 +218,8 @@ async function initSound(m) {
     const ready = await desktop.audioReady();
     if (epoch !== audioEpoch) return;
     if (ready) await selectStream(ix);
-    else flash('Dźwięk ' + streams[ix].format + ' · kliknij Audio i pobierz FFmpeg');
+    else
+      flash(`${uiText('Dźwięk')} ` + streams[ix].format + ` ${uiText('· kliknij Audio i pobierz FFmpeg')}`);
   }
 }
 async function showAudio() {
@@ -233,7 +239,12 @@ async function showAudio() {
         i +
         '">' +
         esc(
-          [i + 1 + '. ' + (t.lang || 'Audio'), t.title, t.format, t.channels ? t.channels + ' kan.' : '']
+          [
+            i + 1 + '. ' + (t.lang || 'Audio'),
+            t.title,
+            t.format,
+            t.channels ? t.channels + ` ${uiText('kan.')}` : '',
+          ]
             .filter(Boolean)
             .join(' · '),
         ) +
@@ -243,9 +254,9 @@ async function showAudio() {
   wrap.innerHTML =
     '<h3>' +
     lc('headphones') +
-    'Dźwięk<button aria-label="Zamknij" class="icon">' +
+    `${uiText('Dźwięk')}<button aria-label="${uiText('Zamknij')}" class="icon">` +
     icon('close') +
-    '</button></h3><label>Ścieżka audio<select id="track63" disabled><option value="-1">Domyślna odtwarzacza</option>' +
+    `</button></h3><label>${uiText('Ścieżka audio')}<select id="track63" disabled><option value="-1">${uiText('Domyślna odtwarzacza')}</option>` +
     rows +
     '</select></label>' +
     audioSettings();
@@ -274,5 +285,5 @@ for (const ev of ['playing', 'seeked', 'timeupdate', 'ratechange'])
   });
 decoded.onvolumechange = sound;
 decoded.onerror = () => {
-  if (audioIndex >= 0) audioMsg('Nie udało się zdekodować dźwięku. Otwórz menu Audio.');
+  if (audioIndex >= 0) audioMsg(uiText('Nie udało się zdekodować dźwięku. Otwórz menu Audio.'));
 };

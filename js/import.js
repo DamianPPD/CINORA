@@ -1,15 +1,15 @@
 'use strict';
 let activeImport;
-const importLabels = {
-  added: 'Dodano',
-  duplicate: 'Duplikaty',
-  restored: 'Połączono',
-  changed: 'Inny rozmiar',
-  ignored: 'Brak dopasowania',
-  error: 'Błędy',
-};
+const importLabels = uiLabels(() => ({
+  added: uiText('Dodano'),
+  duplicate: uiText('Duplikaty'),
+  restored: uiText('Połączono'),
+  changed: uiText('Inny rozmiar'),
+  ignored: uiText('Brak dopasowania'),
+  error: uiText('Błędy'),
+}));
 function revealVideo(m) {
-  if (!db.files.includes(m)) return toast('Nie ma już tego pliku w bibliotece.');
+  if (!db.files.includes(m)) return toast(uiText('Nie ma już tego pliku w bibliotece.'));
   if (m.ep) {
     expanded.add('g' + m.uid);
     expanded.add('g' + m.uid + 's' + m.ep.slice(1, 3));
@@ -20,7 +20,7 @@ function revealVideo(m) {
 function importCard() {
   const el = document.createElement('aside');
   el.id = 'import63';
-  el.setAttribute('aria-label', 'Import filmów');
+  el.setAttribute('aria-label', uiText('Import filmów'));
   const x = {
     rows: [],
     done: 0,
@@ -36,8 +36,8 @@ function importCard() {
       const bar = el.querySelector('progress');
       if (x.total) bar.value = pct;
       el.querySelector('small').textContent = x.total
-        ? Math.min(x.done + 1, x.total) + ' z ' + x.total + '  ·  ' + pct + '%'
-        : 'Znaleziono plików · ' + (x.found || 0);
+        ? Math.min(x.done + 1, x.total) + ` ${uiText('z')} ` + x.total + '  ·  ' + pct + '%'
+        : `${uiText('Znaleziono plików ·')} ` + (x.found || 0);
     },
     warn(text) {
       x.issues.push(text);
@@ -50,11 +50,11 @@ function importCard() {
       el.innerHTML =
         '<h3>' +
         lc('files') +
-        '<span>Przeszukiwanie folderów</span></h3><p></p><progress max="100"></progress><div class="row"><small role="status"></small><button class="btn">Anuluj</button></div>';
+        `<span>${uiText('Przeszukiwanie folderów')}</span></h3><p></p><progress max="100"></progress><div class="row"><small role="status"></small><button class="btn">${uiText('Anuluj')}</button></div>`;
       el.querySelector('button').onclick = (e) => {
         x.cancelled = true;
         e.currentTarget.disabled = true;
-        el.querySelector('h3 span').textContent = 'Zatrzymywanie importu…';
+        el.querySelector('h3 span').textContent = uiText('Zatrzymywanie importu…');
         desktop?.stopScan();
       };
     },
@@ -66,11 +66,11 @@ desktop?.onScan((data) => {
   if (!j) return;
   j.mount();
   if (data.error)
-    j.rows.push({ name: data.error, status: 'error', note: 'Brak dostępu do pliku lub folderu' });
+    j.rows.push({ name: data.error, status: 'error', note: uiText('Brak dostępu do pliku lub folderu') });
   else {
     j.found = data.count;
     j.current = data.file?.split(/[\\/]/).pop();
-    j.stage('Przeszukiwanie folderów');
+    j.stage(uiText('Przeszukiwanie folderów'));
   }
 });
 function reportImport(job) {
@@ -94,14 +94,14 @@ function reportImport(job) {
     .map(([k, label]) => '<span class="' + k + '">' + label + ' <b>' + counts[k] + '</b></span>')
     .join('');
   const title = duplicate
-    ? 'Ten plik jest już w bibliotece'
+    ? uiText('Ten plik jest już w bibliotece')
     : cancelled
-      ? 'Import zatrzymany'
+      ? uiText('Import zatrzymany')
       : job.failed
-        ? 'Nie ukończono importu'
+        ? uiText('Nie ukończono importu')
         : !rows.length
-          ? 'Nie znaleziono plików wideo'
-          : 'Import zakończony';
+          ? uiText('Nie znaleziono plików wideo')
+          : uiText('Import zakończony');
   el.innerHTML =
     '<h3>' +
     lc(
@@ -115,8 +115,8 @@ function reportImport(job) {
     title +
     '</span></h3>' +
     (duplicate ? '<p>' + esc(rows[0].name) + '</p>' : '<div class="outcomes">' + summary + '</div>') +
-    (warnings ? '<p>Uwagi do plików · ' + warnings + '</p>' : '') +
-    (cancelled ? '<p>Przetworzone pozycje pozostają w bibliotece.</p>' : '') +
+    (warnings ? `<p>${uiText('Uwagi do plików ·')} ` + warnings + '</p>' : '') +
+    (cancelled ? `<p>${uiText('Przetworzone pozycje pozostają w bibliotece.')}</p>` : '') +
     [...proposals.values()]
       .map(
         (g, i) =>
@@ -124,7 +124,7 @@ function reportImport(job) {
           i +
           '">' +
           icon('posters') +
-          ' Sprawdź kolekcję · ' +
+          ` ${uiText('Sprawdź kolekcję ·')} ` +
           esc(g.name) +
           ' (+' +
           g.items.size +
@@ -134,10 +134,10 @@ function reportImport(job) {
     '<div class="row">' +
     (rows.length
       ? '<button class="btn" id="importDetail">' +
-        (duplicate ? 'Pokaż w bibliotece' : 'Pokaż szczegóły') +
+        (duplicate ? uiText('Pokaż w bibliotece') : uiText('Pokaż szczegóły')) +
         '</button>'
       : '') +
-    '<button class="btn" id="importClose">Zamknij</button></div>';
+    `<button class="btn" id="importClose">${uiText('Zamknij')}</button></div>`;
   $('#importClose').onclick = () => el.remove();
   for (const b of el.querySelectorAll('[data-series]'))
     b.onclick = () => {
@@ -152,7 +152,7 @@ function reportImport(job) {
         return revealVideo(rows[0].m);
       }
       const d = actionDialog(
-        'Szczegóły importu',
+        uiText('Szczegóły importu'),
         '<section>' +
           rows
             .map(
@@ -166,7 +166,7 @@ function reportImport(job) {
                 '<small>' +
                 esc(r.note) +
                 '</small></span>' +
-                (r.m ? '<button data-idx="' + i + '" class="btn">Pokaż</button>' : '') +
+                (r.m ? '<button data-idx="' + i + `" class="btn">${uiText('Pokaż')}</button>` : '') +
                 '</div>',
             )
             .join('') +
@@ -181,7 +181,7 @@ function reportImport(job) {
     };
 }
 async function addFiles(op, files) {
-  if (activeImport || processing || busy) return toast('Poczekaj na zakończenie trwającej analizy.');
+  if (activeImport || processing || busy) return toast(uiText('Poczekaj na zakończenie trwającej analizy.'));
   const job = (activeImport = importCard()),
     key = (f) => f.name.toLowerCase() + '|' + f.size;
   let changed = false,
@@ -204,7 +204,7 @@ async function addFiles(op, files) {
       if (job.cancelled) break;
       job.current = f.name;
       job.issues = [];
-      job.stage('Dodawanie do biblioteki');
+      job.stage(uiText('Dodawanie do biblioteki'));
       const path = f.path || f.webkitRelativePath || f.name,
         sig = key(f),
         id = path.toLowerCase();
@@ -216,7 +216,7 @@ async function addFiles(op, files) {
         if (m) {
           if (m.file.Size !== f.size) {
             status = 'changed';
-            job.warn('Ta sama ścieżka, inny rozmiar. Użyj opcji „Zmień plik wideo”.');
+            job.warn(uiText('Ta sama ścieżka, inny rozmiar. Użyj opcji „Zmień plik wideo”.'));
           } else if (!attached.has(m.file.Code) || op === 'relink') {
             existing.delete(m.file.Path.toLowerCase());
             adoptFile(m, f);

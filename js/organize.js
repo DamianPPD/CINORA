@@ -60,7 +60,7 @@ function actionDialog(title, html) {
   d.innerHTML =
     '<header><h2>' +
     title +
-    '</h2><button class="icon" aria-label="Zamknij">' +
+    `</h2><button class="icon" aria-label="${uiText('Zamknij')}">` +
     icon('close') +
     '</button></header>' +
     html;
@@ -85,33 +85,34 @@ function adoptFile(m, info) {
   if ($('#editForm') && $('.location')) $('.location').outerHTML = editFile(m);
 }
 async function replaceVideo(m) {
-  if (!m?.file || busy || processing || activeImport) return toast('Zaczekaj na zakończenie analizy.');
+  if (!m?.file || busy || processing || activeImport)
+    return toast(uiText('Zaczekaj na zakończenie analizy.'));
   const [f] = await mediaSelection('single');
   if (!f) return;
   if (db.files.some((x) => x !== m && x.file.Path.toLowerCase() === f.path.toLowerCase()))
-    return toast('Plik jest już przypisany do innej pozycji.');
+    return toast(uiText('Plik jest już przypisany do innej pozycji.'));
   const sample = { file: { Code: crypto.randomUUID() } };
   attach(sample.file.Code, f);
   await analyzeTracks(sample);
   attached.delete(sample.file.Code);
   const lines = [
-    ['Plik', m.file.Path, f.path],
-    ['Rozmiar', formatBytes(m.file.Size), formatBytes(f.size)],
-    ['Czas', m.duration && time(m.duration), sample.duration && time(sample.duration)],
-    ['Rozdzielczość', m.size, sample.size],
-    ['Dźwięk', m.soundCodec, sample.soundCodec],
+    [uiText('Plik'), m.file.Path, f.path],
+    [uiText('Rozmiar'), formatBytes(m.file.Size), formatBytes(f.size)],
+    [uiText('Czas'), m.duration && time(m.duration), sample.duration && time(sample.duration)],
+    [uiText('Rozdzielczość'), m.size, sample.size],
+    [uiText('Dźwięk'), m.soundCodec, sample.soundCodec],
   ];
   const d = actionDialog(
-    'Zmień plik wideo',
-    '<section><div class="compare"><b></b><b>Obecny</b><b>Wybrany</b>' +
+    uiText('Zmień plik wideo'),
+    `<section><div class="compare"><b></b><b>${uiText('Obecny')}</b><b>${uiText('Wybrany')}</b>` +
       lines.flatMap((row) => row.map((x) => '<span>' + esc(x || '—') + '</span>')).join('') +
-      '</div><p>Opis, grafiki, kolekcje i procent obejrzenia zostają w bibliotece. Oba pliki pozostaną na dysku.</p><p class="rangeError">' +
+      `</div><p>${uiText('Opis, grafiki, kolekcje i procent obejrzenia zostają w bibliotece. Oba pliki pozostaną na dysku.')}</p><p class="rangeError">` +
       (!sample.scanned
-        ? 'Nie udało się potwierdzić parametrów. Sprawdź plik.'
+        ? uiText('Nie udało się potwierdzić parametrów. Sprawdź plik.')
         : m.file.Size !== f.size
-          ? 'Rozmiary są różne. Sprawdź, czy to właściwy film.'
+          ? uiText('Rozmiary są różne. Sprawdź, czy to właściwy film.')
           : '') +
-      '</p></section><footer><button class="btn">Anuluj</button><button class="btn primary">Potwierdź podpięcie</button></footer>',
+      `</p></section><footer><button class="btn">${uiText('Anuluj')}</button><button class="btn primary">${uiText('Potwierdź podpięcie')}</button></footer>`,
   );
   d.querySelector('footer button').onclick = () => d.close();
   d.querySelector('.primary').onclick = async (e) => {
@@ -139,7 +140,7 @@ async function replaceVideo(m) {
     d.close();
     if ($('#linkNow')) box.close();
     update(true);
-    toast('Podpięto plik • zachowano kartę filmu');
+    toast(uiText('Podpięto plik • zachowano kartę filmu'));
   };
 }
 function markedPath(value, other) {
@@ -192,7 +193,7 @@ function treeView(dir, list, highlight, newName, summary) {
 }
 async function organizeFile(m, mode = 'rename', sidePath = '') {
   if (!m?.file || !attached.has(m.file.Code)) return replaceVideo(m);
-  if (processing || activeImport || busy) return toast('Zaczekaj na zakończenie analizy.');
+  if (processing || activeImport || busy) return toast(uiText('Zaczekaj na zakończenie analizy.'));
   const p = realPath(m),
     contents = await org(p, { mode: 'list' }),
     related = contents.rows.filter((x) => x.related),
@@ -203,14 +204,14 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
     plan,
     locked = false;
   const modes = {
-    rename: 'Nazwa pliku',
-    folder: 'Nazwa folderu',
-    move: 'Przenieś film',
-    ...(related.length ? { side: 'Okładki i napisy' } : {}),
+    rename: uiText('Nazwa pliku'),
+    folder: uiText('Nazwa folderu'),
+    move: uiText('Przenieś film'),
+    ...(related.length ? { side: uiText('Okładki i napisy') } : {}),
   };
   const d = actionDialog(
-    'Organizacja plików',
-    `<section class="orgBody"><div class="orgTab">${tabs(modes, mode, 'data-mode')}</div><p class="hint">Nazwy wynikają z zapisanych danych. Przed każdą zmianą na dysku poprosimy o potwierdzenie.</p><div class="orgForm"></div><div class="orgPaths"></div><div class="treeBoth"></div><div class="orgNotice" role="status"></div></section><footer><button class="btn" id="orgCancel">Zamknij</button><button class="btn primary" disabled></button></footer>`,
+    uiText('Organizacja plików'),
+    `<section class="orgBody"><div class="orgTab">${tabs(modes, mode, 'data-mode')}</div><p class="hint">${uiText('Nazwy wynikają z zapisanych danych. Przed każdą zmianą na dysku poprosimy o potwierdzenie.')}</p><div class="orgForm"></div><div class="orgPaths"></div><div class="treeBoth"></div><div class="orgNotice" role="status"></div></section><footer><button class="btn" id="orgCancel">${uiText('Zamknij')}</button><button class="btn primary" disabled></button></footer>`,
   );
   const $d = (s) => d.querySelector(s),
     btn = $d('.primary'),
@@ -233,7 +234,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
     `<div class="nameEntry"><label for="${key}">${title}</label>
     <div><input id="${key}" spellcheck="false" autocomplete="off" value="${esc(v)}" maxlength="250">
     <span class="suffix"></span>
-    <button type="button" class="resetName" title="Przywróć propozycję nazwy" aria-label="Przywróć propozycję nazwy dla pola ${title}">${icon('rew')}<span>Przywróć</span></button></div></div>`;
+    <button type="button" class="resetName" title="${uiText('Przywróć propozycję nazwy')}" aria-label="${uiText('Przywróć propozycję nazwy dla pola')} ${title}">${icon('rew')}<span>${uiText('Przywróć')}</span></button></div></div>`;
   function rememberSuggestion(field) {
     const row = field.closest('.nameEntry'),
       button = row.querySelector('button');
@@ -278,7 +279,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
       form.innerHTML =
         '<div class="rootLine"><button class="btn" id="chooseRoot">' +
         icon('folder') +
-        'Wybierz katalog</button><select id="targetRoot">' +
+        `${uiText('Wybierz katalog')}</button><select id="targetRoot">` +
         [key, 'manual']
           .map(
             (k) =>
@@ -287,13 +288,16 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
               '" ' +
               (k === 'manual' && !roots[key] ? 'selected' : '') +
               '>' +
-              esc(roots[k] || (k === 'manual' ? 'Własny katalog' : 'Brak domyślnej lokalizacji')) +
+              esc(
+                roots[k] ||
+                  (k === 'manual' ? uiText('Własny katalog') : uiText('Brak domyślnej lokalizacji')),
+              ) +
               '</option>',
           )
           .join('') +
         '</select></div><div class="fields63">' +
         (list.length
-          ? '<label>Kolekcja główna<select id="mainSeries">' +
+          ? `<label>${uiText('Kolekcja główna')}<select id="mainSeries">` +
             list
               .map(
                 (x) =>
@@ -307,9 +311,9 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
               )
               .join('') +
             '</select></label>' +
-            input('subSeries', 'Folder serii (opcjonalny)', fileLabel(presets.series, m, group))
+            input('subSeries', uiText('Folder serii (opcjonalny)'), fileLabel(presets.series, m, group))
           : '') +
-        input('subDir', 'Folder filmu (opcjonalny)', label('folder')) +
+        input('subDir', uiText('Folder filmu (opcjonalny)'), label('folder')) +
         '</div>';
       $d('#chooseRoot').onclick = async () => {
         roots = await org('', { mode: 'pickRoot', key: 'manual' });
@@ -329,7 +333,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
         };
     } else if (mode === 'side') {
       form.innerHTML =
-        '<div class="fields63"><label>Wybierz jeden plik<select id="pickSide">' +
+        `<div class="fields63"><label>${uiText('Wybierz jeden plik')}<select id="pickSide">` +
         related
           .map(
             (f) =>
@@ -343,7 +347,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
           )
           .join('') +
         '</select></label>' +
-        input('outName', 'Nazwa bez rozszerzenia', '') +
+        input('outName', uiText('Nazwa bez rozszerzenia'), '') +
         '</div>';
       const suggest = () => {
         sidePath = $d('#pickSide').value;
@@ -360,15 +364,15 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
     } else
       form.innerHTML = input(
         'outName',
-        mode === 'folder' ? 'Nowa nazwa katalogu' : 'Nowa nazwa pliku',
+        mode === 'folder' ? uiText('Nowa nazwa katalogu') : uiText('Nowa nazwa pliku'),
         label(mode === 'folder' ? 'folder' : 'file'),
       );
     form.querySelectorAll('.nameEntry input').forEach(rememberSuggestion);
     btn.textContent = {
-      rename: 'Zmień nazwę pliku',
-      move: 'Przenieś ten film',
-      folder: 'Zmień nazwę folderu',
-      side: 'Zastosuj do jednego pliku',
+      rename: uiText('Zmień nazwę pliku'),
+      move: uiText('Przenieś ten film'),
+      folder: uiText('Zmień nazwę folderu'),
+      side: uiText('Zastosuj do jednego pliku'),
     }[mode];
     form.oninput = refresh;
     form.querySelector('#outName')?.focus({ preventScroll: true });
@@ -392,11 +396,11 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
       $d('.treeBoth').replaceChildren();
     };
     msg.classList.remove('clash');
-    msg.textContent = 'Sprawdzam lokalizację…';
+    msg.textContent = uiText('Sprawdzam lokalizację…');
     try {
       if (mode === 'move' && !roots[req.root]) {
         clearPreview();
-        msg.textContent = 'Wybierz katalog docelowy, aby zobaczyć podgląd.';
+        msg.textContent = uiText('Wybierz katalog docelowy, aby zobaczyć podgląd.');
         return;
       }
       const r = await org(p, req);
@@ -417,14 +421,14 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
         .map((x) => '<small class="oldSide">' + esc(x.path) + '</small>')
         .join('');
       $d('.orgPaths').innerHTML =
-        '<div><strong>Obecnie</strong>' +
+        `<div><strong>${uiText('Obecnie')}</strong>` +
         markedPath(r.src, r.dst) +
-        '</div><div><strong>Po zmianie</strong>' +
+        `</div><div><strong>${uiText('Po zmianie')}</strong>` +
         markedPath(r.dst, r.src) +
         '</div>';
       const leaving =
         mode === 'move'
-          ? '<p class="hint">Wszystkie pozostałe pliki zostaną w dotychczasowym folderze.</p>'
+          ? `<p class="hint">${uiText('Wszystkie pozostałe pliki zostaną w dotychczasowym folderze.')}</p>`
           : '';
       $d('.treeBoth').innerHTML =
         '<div>' +
@@ -438,7 +442,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
         extra +
         '</div><div>' +
         (r.base !== r.destDir && mode === 'move'
-          ? '<div class="folderRoute"><small>Nowe foldery</small>' +
+          ? `<div class="folderRoute"><small>${uiText('Nowe foldery')}</small>` +
             r.destDir
               .slice(r.base.length)
               .split(/[\\/]/)
@@ -451,7 +455,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
             '</div>'
           : '') +
         treeView(
-          mode === 'move' && r.base !== r.destDir ? 'Zawartość po przeniesieniu' : r.destDir,
+          mode === 'move' && r.base !== r.destDir ? uiText('Zawartość po przeniesieniu') : r.destDir,
           r.others,
           null,
           entry,
@@ -460,14 +464,14 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
       msg.classList.toggle('clash', !!r.conflict);
       msg.textContent =
         r.conflict ||
-        'Wolne miejsce · ' +
+        `${uiText('Wolne miejsce ·')} ` +
           formatBytes(r.free) +
           '   —   ' +
           (folder
-            ? 'Nazwa zmieni się dla całego katalogu z zawartością.'
+            ? uiText('Nazwa zmieni się dla całego katalogu z zawartością.')
             : r.cross
-              ? 'Kopia na innym dysku zostanie zweryfikowana przed usunięciem źródła.'
-              : 'Zmieni się tylko wskazany plik.');
+              ? uiText('Kopia na innym dysku zostanie zweryfikowana przed usunięciem źródła.')
+              : uiText('Zmieni się tylko wskazany plik.'));
       btn.disabled = !!r.conflict;
     } catch (e) {
       if (id === rev) {
@@ -484,7 +488,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
     form.inert = true;
     busy = true;
     moveNote = msg;
-    msg.textContent = 'Oczekiwanie na potwierdzenie…';
+    msg.textContent = uiText('Oczekiwanie na potwierdzenie…');
     try {
       await writes;
       const info = await org(p, { mode: 'commit', id: plan.id });
@@ -495,10 +499,10 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
         await save();
         d.close();
         update(true);
-        toast('Zaktualizowano lokalizację w bibliotece.');
+        toast(uiText('Zaktualizowano lokalizację w bibliotece.'));
         return;
       }
-      msg.textContent = 'Anulowano. Pliki pozostały na miejscu.';
+      msg.textContent = uiText('Anulowano. Pliki pozostały na miejscu.');
     } catch (e) {
       msg.textContent = cleanMsg(e);
     } finally {
@@ -519,7 +523,7 @@ async function organizeFile(m, mode = 'rename', sidePath = '') {
 let moveNote;
 desktop?.onMove((pct) => {
   if (moveNote)
-    ((moveNote.textContent = (pct < 50 ? 'Kopiowanie' : 'Weryfikacja') + ' · ' + pct + '%'),
+    ((moveNote.textContent = (pct < 50 ? uiText('Kopiowanie') : uiText('Weryfikacja')) + ' · ' + pct + '%'),
       (moveNote.style.background = 'linear-gradient(to right, #67caa43d ' + pct + '%,transparent 0)'));
 });
 extraActions.organize = () => organizeFile(target(detail));

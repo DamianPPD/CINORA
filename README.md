@@ -2,8 +2,9 @@
   <img src="assets/images/mark.svg" width="82" alt="Logo CINORA">
 </p>
 <h1 align="center">CINORA</h1>
+<p align="center"><strong>Polski</strong> · <a href="README.en.md">English</a></p>
 <p align="center"><strong>Twoja biblioteka filmów i seriali na Windows</strong></p>
-<p align="center">0.6.5 · Wersja testowa · Windows 11 x64 · Bez instalatora</p>
+<p align="center">0.6.6 · Wersja testowa · Windows 11 x64 · Bez instalatora</p>
 <p align="center">
   <a href="#start">Uruchomienie</a> ·
   <a href="docs/screenshots/README.md">Galeria</a> ·
@@ -18,14 +19,20 @@ CINORA zbiera filmy i seriale z różnych dysków w jednym katalogu. Możesz prz
 <a id="start"></a>
 ## Uruchomienie
 
-1. Na stronie repozytorium wybierz **Code → Download ZIP**. Rozpakuj całe archiwum.
+1. Pobierz **CINORA-0.6.6-Windows-x64.zip** z [wydania testowego 0.6.6](https://github.com/DamianPPD/CINORA/releases/tag/v0.6.6). W Eksploratorze wybierz **Wyodrębnij wszystkie**.
 2. W otwartym folderze uruchom **`CINORA.cmd`**. Jeśli na komputerze brakuje środowiska Electron 45.8.3, skrypt pobierze je z GitHuba i sprawdzi sumę kontrolną. Pierwsze pobranie wymaga połączenia z internetem i około 151 MiB transferu.
 3. Wypróbuj przykładową kolekcję albo wybierz **Dodaj → Wybierz folder**. CINORA przeszuka również podfoldery. Przykłady wyłączysz w **Ustawienia → Ogólne**.
 
 Do zwykłego uruchomienia nie potrzebujesz Node.js. Lokalna biblioteka działa również bez internetu po pobraniu środowiska.
 
-> **Aktualizacja z 0.6.4**<br>
+> **Aktualizacja z 0.6.5**<br>
 > Zapisz pełną kopię biblioteki skrótem **Ctrl+Shift+S**, zamknij program i rozpakuj nową wersję obok starej. Na tym samym koncie Windows obie wersje korzystają ze wspólnej bazy.
+
+## Język aplikacji i opisów
+
+W **Ustawienia → Ogólne** wybierz **Systemowy**, **Polski** lub **English**. Tryb systemowy wybiera polski dla polskiego języka Windows, a angielski dla pozostałych. Zmiana działa od razu. CINORA zapamięta ją na tym komputerze.
+
+**Język danych z TMDB** możesz ustawić niezależnie. Przykładowo przy angielskim interfejsie wybierz **Polski**, żeby wyszukiwać polskie tytuły i pobierać opisy po polsku, jeśli są dostępne. Wybór języka nie zmienia zapisanych tytułów, notatek ani ścieżek do plików. [Zobacz ustawienia po angielsku](docs/screenshots/Settings-EN.png).
 
 ## W bibliotece
 
@@ -69,6 +76,7 @@ npm start
 | `npm run smoke` | Uruchomienie aplikacji, import i działanie biblioteki w Electronie |
 | `npm run panels` | Ustawienia, szablony nazw, druk, eksport i seriale |
 | `npm run cinema` | Karty tytułów, kolumny, zapamiętywanie ustawień i grafiki |
+| `npm run languages` | Zmiana języka, zapamiętywanie wyboru i symulowane zapytania do TMDB |
 
 Kod obsługi systemu i bazy znajduje się w [desktop](desktop/). Interfejs tworzą [index.html](index.html), [js](js/) i [css](css/). Materiały aplikacji znajdują się w [assets](assets/), a zrzuty ekranu w [docs/screenshots](docs/screenshots/).
 

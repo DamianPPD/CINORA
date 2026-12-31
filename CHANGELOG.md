@@ -1,5 +1,13 @@
 # Historia zmian CINORY
 
+## 0.6.6 · 31.12.2026
+
+- Polski i angielski interfejs z wyborem w Ustawieniach → Ogólne. Tryb systemowy dopasowuje język przy starcie.
+- Niezależny język wyszukiwania i pobierania danych z TMDB.
+- Angielskie opisy przykładów, etykiety, komunikaty i zestawienia. Zachowano dotychczasowe szablony nazw plików.
+- Dwujęzyczna instrukcja uruchomienia i komunikat przy próbie startu bez rozpakowania całego ZIP-a.
+- [English guide](README.en.md) and a new Electron test suite for language switching.
+
 ## 0.6.5
 
 - Wspólny wygląd sekcji Produkcja, Kadry i Parametry techniczne. Wiersze produkcji mają co najmniej 44 px i rosną przy długiej obsadzie.

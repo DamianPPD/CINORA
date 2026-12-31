@@ -23,7 +23,7 @@ const slug = (s) => norm(s).replace(/[^\p{L}\d]+/gu, '');
 const seriesKey = (m) => slug(m.title) + '|' + (m.year || '');
 function error(e) {
   if (playing) flash(e.message);
-  else panel('Nie udało się dokończyć', `<p>${esc(e.message)}</p>`);
+  else panel(uiText('Nie udało się dokończyć'), `<p>${esc(e.message)}</p>`);
 }
 async function run(fn) {
   try {
@@ -139,10 +139,10 @@ function group(children, id, season) {
     seasons: new Set(children.map((c) => c.ep.slice(1, 3))).size,
   };
   if (new Set(children.map(audioLabel)).size > 1) {
-    m.audio = 'Różne';
+    m.audio = uiText('Różne');
     m.subs = false;
   }
-  if (season) m.name = 'Sezon ' + Number(season);
+  if (season) m.name = `${uiText('Sezon')} ` + Number(season);
   return m;
 }
 function rebuild() {
@@ -202,8 +202,14 @@ function results(countOnly = false) {
           c.originalTitle,
           c.ep,
           c.name,
+          shownField(c, 'name'),
           c.file?.Name,
           typeName(c),
+          term(typeName(c)),
+          term(c.country),
+          term(c.audio),
+          term(c.language),
+          genresOf(c).map(term).join(' '),
           ...groupsOf(c).map((g) => g.name),
           c.cast,
           c.director,
@@ -271,10 +277,12 @@ function row(m) {
   let branch = !!m.children,
     active = detail === m && opened,
     open = branch && (autoExpand43(m) ? !collapsed43.has(m.id) : expanded.has(m.id)),
-    label = esc([m.title, m.season ? m.name : m.ep, m.ep ? m.name : ''].filter(Boolean).join(' · '));
+    label = esc(
+      [m.title, m.season ? m.name : m.ep, m.ep ? shownField(m, 'name') : ''].filter(Boolean).join(' · '),
+    );
   let code = branch
     ? m.season
-      ? m.children.length + ' odc.'
+      ? m.children.length + ` ${uiText('odc.')}`
       : m.seasons + 'S · ' + m.children.length + 'E'
     : '';
   const shown = columns();
@@ -286,11 +294,11 @@ function row(m) {
       : m.season
         ? `<span class="num">S${m.season}</span>`
         : `<span class="num">${esc(m.uid)}</span>`,
-    title: `<div class="titleRow">${collectionId ? groupBadge(m) : ''}<button class="pick" data-act="pick:${m.id}" title="${label}" aria-label="${label}" aria-pressed="${active}">${m.ep ? `<span class="code">${esc(m.ep)}</span>` : ''}<span class="name">${esc(m.ep ? m.name || 'Odcinek ' + Number(m.ep.slice(4)) : m.season ? m.name : displayName)}</span></button>${branch ? `<button class="countTag" data-act="tree:${m.id}" aria-expanded="${open}" title="${open ? 'Zwiń' : 'Rozwiń'} · ${m.children.length} odc.">${code}${icon(open ? 'up' : 'down')}</button>` : ''}</div>`,
-    genre: `<span title="${esc(genresOf(m).join(', '))}">${esc(movieGenre(m) || '—')}</span>`,
+    title: `<div class="titleRow">${collectionId ? groupBadge(m) : ''}<button class="pick" data-act="pick:${m.id}" title="${label}" aria-label="${label}" aria-pressed="${active}">${m.ep ? `<span class="code">${esc(m.ep)}</span>` : ''}<span class="name">${esc(m.ep ? shownField(m, 'name') || `${uiText('Odcinek')} ` + Number(m.ep.slice(4)) : m.season ? m.name : displayName)}</span></button>${branch ? `<button class="countTag" data-act="tree:${m.id}" aria-expanded="${open}" title="${open ? uiText('Zwiń') : uiText('Rozwiń')} · ${m.children.length} ${uiText('odc.')}">${code}${icon(open ? 'up' : 'down')}</button>` : ''}</div>`,
+    genre: `<span title="${esc(genresOf(m).map(term).join(', '))}">${esc(term(movieGenre(m)) || '—')}</span>`,
     year: esc(m.year || '—'),
-    country: esc(m.country || '—'),
-    version: `<span class="version" title="${esc(audioLabel(m))}">${m.audio && m.subs ? esc(m.audio) + ` <span class="cc" aria-label="i napisy">CC</span>` : esc(audioLabel(m))}</span>`,
+    country: esc(term(m.country) || '—'),
+    version: `<span class="version" title="${esc(audioLabel(m))}">${m.audio && m.subs ? esc(term(m.audio)) + ` <span class="cc" aria-label="${uiText('i napisy')}">CC</span>` : esc(audioLabel(m))}</span>`,
     length: duration(m) ? (branch ? '~' : '') + time(duration(m)) : '—',
     score: star(m),
     format: esc(tech(m, 'format') || '—'),

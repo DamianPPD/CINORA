@@ -295,4 +295,5 @@ app.on('web-contents-created', (_, web) => {
     }
   });
 });
+process.env.CINORA_TEST_LOCALE = 'pl';
 require('../desktop/main.cjs');
