@@ -1,0 +1,451 @@
+.themePicks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 12px 0 22px;
+}
+.themePicks button {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.themePicks button strong,
+.themePicks button small {
+  margin-left: 5px;
+}
+.themePicks button small {
+  color: var(--muted);
+}
+[data-theme-choice][aria-pressed='true'],
+#onlyJoined[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.miniTheme {
+  width: 100%;
+  aspect-ratio: 1.28;
+  background: center top/cover no-repeat;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.miniTheme.dark {
+  background-image: url('../Podglad-ciemny.png');
+}
+.miniTheme.light {
+  background-image: url('../Podglad-jasny.png');
+}
+#box:has(#fileZone) h2 {
+  margin-bottom: 20px;
+}
+.actionCards {
+  display: grid;
+  gap: 10px;
+}
+.taskCard {
+  padding: 16px;
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.taskCard > .ico {
+  color: var(--accent);
+  width: 20px;
+}
+.taskCard p,
+.sample {
+  font-size: 0.82rem !important;
+  line-height: 1.45 !important;
+  color: var(--gray);
+  margin: 5px 0 0;
+}
+.taskCard .btn {
+  font-size: 0.84rem;
+  min-width: 122px;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+.sample {
+  background: var(--lift);
+  border-radius: 6px;
+  padding: 12px;
+  margin: 14px 0;
+  color: var(--tone);
+}
+#box:has(.actionCards):not(:has(.settings)) {
+  width: min(650px, 95vw);
+}
+#box .settingsLayout .setNav button {
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+#box .setNav {
+  overflow: auto;
+}
+#box:has(.editor) {
+  width: min(1100px, 96vw);
+  height: min(870px, 94dvh);
+  max-height: 94dvh;
+  overflow: hidden;
+}
+#box .inside.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px 26px 18px;
+}
+#box .inside.editor h2 {
+  flex: none;
+  margin-bottom: 12px;
+}
+#editForm,
+.editMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#editForm .editLayout {
+  min-height: 0;
+  flex: 1;
+  gap: 22px;
+  grid-template-columns: 22% minmax(0, 1fr);
+}
+#editForm :is(.tabs, .editFooter, .importFooter) {
+  flex: none;
+}
+#editForm .editBody {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-gutter: stable;
+  overflow: auto;
+}
+#editForm .artTools {
+  overflow: auto;
+  min-height: 0;
+  padding: 1px 5px;
+}
+#editForm .artTools > * {
+  flex: none;
+}
+#editForm textarea,
+.noteEdit textarea {
+  resize: vertical;
+  min-height: 155px;
+  height: auto;
+  max-height: 60dvh;
+  field-sizing: content;
+  line-height: 1.55;
+}
+#editForm textarea[name='cast'] {
+  min-height: 128px;
+}
+#editForm .titleFields {
+  grid-template-columns: minmax(0, 1fr) minmax(115px, 21%) auto;
+}
+.location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--soft);
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  flex: none;
+  padding: 3px 6px 3px 12px;
+  margin: 0 0 12px;
+}
+.location span {
+  font-size: 0.8rem;
+  direction: ltr;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: text;
+  flex: 1;
+}
+.location .icon {
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+}
+.location .ico {
+  width: 17px;
+}
+#sourceName {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+#editForm[data-step='online'] .editFooter :is(.primary, #sourceName) {
+  display: none;
+}
+#editForm[data-step='online'] .editFooter {
+  margin: 0;
+  padding: 8px 0 0;
+}
+#editForm .editFooter {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+#editForm .importFooter {
+  border-top: 1px solid var(--stroke);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+}
+#editForm .importFooter .checks {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+#editForm .checks label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+#editForm .checks input {
+  margin: 0;
+}
+#editForm[aria-busy='true'] #applyMeta {
+  pointer-events: none;
+  opacity: 0.5;
+}
+#applyMeta {
+  padding: 12px 16px;
+}
+.sourceRow,
+.findSet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--gray);
+  font-size: 0.84rem;
+}
+.sourceRow .btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: inherit;
+}
+#editForm .findSet {
+  position: sticky;
+  top: -17px;
+  z-index: 2;
+  background: var(--panel);
+  padding: 10px 0;
+}
+#editForm #memberships > div {
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  margin: 6px 0;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 78px;
+  gap: 14px;
+}
+#editForm #memberships > div:has(:checked) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+#editForm #memberships > div:not(:has(:checked)) :is(small, input[type='number']) {
+  visibility: hidden;
+}
+#editForm #memberships small {
+  font-size: 0.76rem;
+  color: var(--gray);
+}
+#editForm #memberships label {
+  cursor: pointer;
+  min-height: 38px;
+}
+#editForm #memberships input {
+  accent-color: var(--ink);
+}
+#editForm #memberships input[type='number'] {
+  padding: 6px 8px;
+}
+#pop {
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  width: min(350px, 94vw);
+}
+#box .editor #found .match {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  padding: 10px;
+  background: var(--soft);
+}
+#box .editor #found .match:hover {
+  border-color: var(--accent);
+}
+#box .editor #found .covers {
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+}
+@media (max-height: 740px) {
+  #box .inside.editor {
+    padding: 14px 20px;
+  }
+  #editForm #coverPreview {
+    width: min(19vh, 100%);
+    align-self: center;
+  }
+  #editForm .artTools .backdropPreview {
+    max-height: 10vh;
+  }
+  #editForm .artTools {
+    gap: 6px;
+  }
+}
+
+#box #editForm .titleFields:not(:has(select)) {
+  grid-template-columns: minmax(0, 1fr) minmax(115px, 21%) auto;
+}
+#box .close {
+  color: var(--tone);
+  background: var(--lift);
+}
+#box #coverPreview button {
+  color: white;
+}
+.location span {
+  overflow-x: auto;
+  text-overflow: clip;
+  scrollbar-width: thin;
+}
+
+#editForm[data-step='online'] .artTools button {
+  display: none;
+}
+.metaOverview {
+  margin: 8px 0 15px;
+}
+.metaOverview summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.92rem;
+}
+#editForm #found {
+  padding-top: 12px;
+}
+#fileZone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  border: 1px dashed var(--muted);
+  border-radius: 10px;
+  font-size: 0.94rem;
+  padding: 24px 12px;
+  color: var(--gray);
+}
+#fileZone > * {
+  pointer-events: none;
+}
+#fileZone.hot {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--soft);
+}
+#box :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):focus {
+  outline: 0 !important;
+  border-color: var(--accent) !important;
+  box-shadow: inset 0 0 0 1px var(--accent) !important;
+}
+#editForm .newGroup :is(input, .btn) {
+  height: 43px;
+  min-height: 43px;
+  margin: 0;
+}
+#editForm [data-section='sets'] h4 {
+  margin: 18px 0 10px;
+}
+#editForm .importFooter {
+  border: 1px solid light-dark(#c6966d, #7c5741);
+  background: light-dark(#fff2e4, #28211f);
+  box-shadow: 0 -6px 16px #0001;
+  border-radius: 11px;
+  padding: 14px 18px;
+  margin-top: 16px;
+}
+#editForm .importData {
+  flex: 1;
+}
+#editForm .importData strong {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+#editForm .importActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#editForm .importFooter:not([hidden]) + .editFooter :is(button, small),
+#editForm .importFooter:not([hidden]) + .editFooter:has(#editMessage:empty) {
+  display: none;
+}
+@media (max-width: 980px) {
+  #editForm .importActions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  #editForm .importFooter {
+    gap: 10px;
+    padding: 10px;
+  }
+  #editForm .importFooter .checks {
+    gap: 8px;
+  }
+}
+#results table.libraryTable th:has(.swapTitles) {
+  padding-right: 36px;
+}
+#results .libraryTable th button.swapTitles {
+  position: absolute;
+  inset: 50% 9px auto auto;
+  transform: translateY(-50%);
+  height: 26px;
+  width: 26px;
+  display: grid;
+  place-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 4px;
+  color: var(--gray);
+}
+#results .libraryTable th button.swapTitles:is(:hover, :focus-visible) {
+  background: var(--soft);
+  color: var(--accent);
+}
+#results .libraryTable th button.swapTitles svg {
+  display: block !important;
+  opacity: 1;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+#results table.libraryTable td:is(.c-title, .c-originalTitle):has(.pick) {
+  color: var(--tone);
+}
+#results table.libraryTable td.c-title:not(:has(.pick)) {
+  color: var(--gray);
+  font-weight: 400;
+}
+#results.scrolled .stuck:first-child {
+  box-shadow: 4px 0 7px #0002;
+}

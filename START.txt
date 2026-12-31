@@ -1,0 +1,240 @@
+﻿CINORA 0.6.5   /   DamianPPD
+Biblioteka filmów i seriali   •   Projekt dla Windows 11 x64
+
+AKTUALIZACJA Z 0.6.4
+
+1. W wersji 0.6.4 zapisz pełną kopię przez Ctrl+Shift+S i zamknij program.
+2. Rozpakuj CINORA-0.6.5 obok poprzedniej wersji i otwórz CINORA.cmd.
+3. Na tym samym koncie Windows obie wersje korzystają ze wspólnej bazy
+   cinora.sqlite w profilu CINORY. Zmiany w katalogu będą w niej zapisywane.
+   Kopię .cinora możesz otworzyć przez Ctrl+O.
+
+Przy przejściu bezpośrednio z 0.6.0 program przenosi bibliotekę, ustawienia
+i grafiki do SQLite przy pierwszym uruchomieniu z pustą bazą.
+
+PIERWSZE URUCHOMIENIE
+
+1. Rozpakuj cały folder CINORA-0.6.5 z archiwum ZIP na dysk lokalny.
+2. Otwórz CINORA.cmd. Zostaw pozostałe pliki w folderze projektu.
+3. Jeśli brakuje środowiska Electron, skrypt pobiera Electron 45.8.3
+   dla Windows x64 z repozytorium projektu Electron na GitHubie (około 151 MiB),
+   sprawdza sumę SHA-256 i rozpakowuje go do %LOCALAPPDATA%\CINORA.
+   Poczekaj na otwarcie okna. Kolejne uruchomienia działają także bez sieci.
+
+Nie trzeba instalować Node.js. Projekt nie zawiera instalatora. Plik index.html
+jest elementem aplikacji. Uruchamiaj ją przez CINORA.cmd, żeby korzystać z funkcji
+Windows. Jeśli pobieranie się nie uda, sprawdź dostęp do GitHuba, wolne miejsce,
+możliwość uruchamiania PowerShell i komunikat w oknie skryptu.
+
+NOWOŚCI W 0.6.5
+
+• Na kartach filmów i seriali sekcje Produkcja, Kadry i Parametry techniczne
+  mają wspólne nagłówki. W szerokim widoku wiersze produkcji mają po 44 px
+  i rosną, gdy nazwiska potrzebują więcej miejsca.
+• W Ustawieniach → Kolumny wybierz kafelek Kompaktowy, Filmowy, Techniczny
+  lub Wszystkie. Podgląd pokazuje wybrane pola na przykładzie tytułu z biblioteki.
+  Możesz też zaznaczyć własne pola i kliknąć „Zapamiętaj mój układ”.
+  Później kafelek „Mój układ” przywoła ten zestaw. „Aktualizuj mój układ”
+  zastępuje zapisany zestaw. „Zastosuj” zmienia widok tabeli.
+  Pole „Lp. w bibliotece” ustawiasz niezależnie od zestawu kolumn.
+• Po otwarciu kolekcji zobaczysz panoramę z maksymalnie trzech grafik
+  według kolejności oglądania. Nazwa i liczba tytułów są po lewej.
+• W Ustawieniach → Wygląd znajdziesz „Kinowe ilustracje”. Zmień intensywność
+  lub wyłącz dekoracje. W sekcji „Rozmiar grafik i wysokość banera” możesz
+  osobno ustawić projektor w O programie, fotel w pustej Historii, klaps
+  na Mojej liście, szpulę w Statystykach i wysokość panoramy w Kolekcjach.
+  Program zapamiętuje te ustawienia automatycznie.
+
+ORGANIZACJA PLIKÓW
+
+1. Uzupełnij tytuły i rok. Kliknij Zapisz w edytorze filmu.
+2. Ustawienia → Nazwy plików. Ustaw szablony dla filmu, jego folderu i kolekcji.
+   Zaznacz składniki, ustaw nawiasy i separator. Kolejność zmienisz strzałkami
+   lub przeciągając pola. Sprawdź podgląd filmu i odcinka. Przełącznik
+   „Edytuj ręcznie” pozwala wpisać własny tekst i wstawiać znaczniki.
+   „Przywróć domyślne” odtwarza trzy wzory. Potwierdź przez „Zapisz szablony”.
+   Numer odcinka jest domyślnie dodawany na końcu tylko dla seriali.
+   Odznacz go, jeśli chcesz samodzielnie rozróżniać nazwy odcinków.
+   Domyślny wzór to {Oryginalny} ({Polski}) [{Rok}]. Puste nawiasy i powtarzający
+   się tytuł są pomijane. Rozszerzenie pozostaje takie samo. Znacznik {Numer}
+   odpowiada ręcznej pozycji w kolekcji. Rok nie zmienia kolejności oglądania.
+3. Przy filmie wybierz ⋯ → Organizacja plików. W edytorze znajdziesz tę opcję
+   przy ścieżce. Wzór zawsze używa ostatnio zapisanych danych filmu.
+4. Wybierz jedną operację i sprawdź oba panele, pełne ścieżki oraz zawartość.
+   Kliknij przycisk zmiany, a potem potwierdź jedną operację w oknie systemu.
+   Zapis metadanych i szablonów sam nie przenosi filmu ani nie zmienia jego nazwy.
+
+• Foldery docelowe to propozycje katalogów dla funkcji „Przenieś film”.
+  Osobno wybierasz katalog filmów i seriali. Wybór zapisuje się natychmiast.
+  Ikona folderu otwiera go w Eksploratorze. Krzyżyk usuwa tylko ustawienie.
+• Przycisk „Przywróć” obok nazwy cofa wpisane zmiany do propozycji z szablonu.
+  Nie cofa operacji już wykonanych na dysku. Rozszerzenie jest zablokowane.
+• Nazwa pliku zmienia tylko nazwę wideo. Folder i pliki dodatkowe zostają.
+• Nazwa folderu zmienia nazwę całego katalogu razem z zawartością. Ta opcja
+  dotyczy osobnego folderu jednego filmu bez podfolderów. Katalogi wskazane
+  jako lokalizacje docelowe są chronione.
+• Przenieś film przenosi wyłącznie wideo. Wskaż główny katalog, np. I:\Filmy.
+  Dla filmu w kolekcji możesz wybrać serię, dopisek SERIES i nazwę podfolderu.
+  Puste pole pomija dany poziom. Brakujące foldery powstaną po potwierdzeniu.
+  Po odpowiednim nazwaniu filmu i przeniesieniu otrzymasz na przykład
+  I:\Filmy\Blade SERIES\Blade (Wieczny łowca) [1998]\Blade (Wieczny łowca) [1998].mkv
+• Okładki i napisy pozwalają wybrać jeden plik dodatkowy. Sprawdź jego nazwę,
+  zwłaszcza w folderze z wieloma filmami. Po przeniesieniu filmu program pamięta
+  też pliki z poprzedniego folderu. Dla automatycznego wykrycia napisów zachowaj
+  dopisek języka, np. .pl.srt. Kolejną zmianę zatwierdzasz osobno.
+• Docelowa nazwa musi być wolna. Przy przenoszeniu między dyskami CINORA
+  porównuje sumy SHA-256 przed usunięciem źródła. Nie odłączaj dysku w trakcie.
+  Kopia .cinora nie zawiera wideo ani nie cofa zmian na dysku. Pierwszą próbę
+  wykonaj na kopii filmu.
+• Po zmianie nazwy poza CINORĄ wybierz ⋯ → Zmień plik wideo. Wskaż właściwy
+  plik i porównaj nazwę, rozmiar, długość, rozdzielczość i dźwięk. Po zatwierdzeniu
+  program zachowa kartę filmu, numer w kolekcji i postęp. Pliki na dysku pozostają
+  w swoich lokalizacjach.
+
+IMPORT I KOLEKCJE
+
+Przy imporcie zobaczysz postęp, opcję anulowania i raport. Po anulowaniu
+przetworzone pozycje zostają. Ponowne wskazanie podłączonego pliku o tej samej
+ścieżce i rozmiarze pokaże duplikat. Przy zmianie rozmiaru sprawdź plik ręcznie.
+Nie ma automatycznego porównywania całej zawartości wideo. Kopia pod inną nazwą
+może pojawić się osobno. Przy jednoznacznym dopasowaniu po nazwie i rozmiarze
+odłączony plik może zostać ponownie powiązany.
+
+Przy katalogu Blade SERIES kliknij propozycję kolekcji w raporcie. Przed zapisem
+sprawdź kolejność. Zajęty numer wywoła komunikat z tytułem. W Ustawieniach →
+Kolumny można wyłączyć szare Lp. w bibliotece. W kolekcji pozostaje wyłącznie
+własna numeracja.
+
+DŹWIĘK
+
+Ustawienia → Odtwarzacz → Wyjście dźwięku. Wybierz np. Głośniki (Sound Blaster
+AE-7) i kliknij Test dźwięku. Program zapamiętuje wyjście na tym komputerze.
+Jeśli system udostępnia tylko wyjście domyślne, włącz film i w Windows wybierz
+Ustawienia → System → Dźwięk → Mikser głośności. Ustaw wyjście CINORY lub
+Electron na kartę AE-7.
+
+Dla AC-3, DTS i wyboru innej ścieżki kliknij Pobierz FFmpeg (ok. 79 MiB).
+Opcjonalny moduł zostanie pobrany z GitHub i sprawdzony przez SHA-256.
+Podczas filmu otwórz Audio, aby zmienić wyjście lub ścieżkę. Dekodowanie przez
+FFmpeg daje stereo 48 kHz, bez przekazywania sygnału 5.1 do amplitunera.
+Moduł obsługuje nagrania z dostępnym obrazem i znaną długością poniżej
+6 godz. 6 min 40 s. Przy problemach użyj zewnętrznego odtwarzacza.
+
+FILTRY I WYDRUK
+
+Możesz łączyć kryteria i wybierać kilka gatunków. Licznik pokazuje liczbę tytułów
+spełniających warunki, w tym bieżące wyszukiwanie. W statystykach przytrzymaj
+kursor nad paskiem, aby zobaczyć okładki.
+Ustawienia → Druk i eksport. Wybierz np. wyniki wyszukiwania, kolekcję albo
+własny zestaw, kolumny i kolejność. Wydruk i PDF są w formacie A4. Excel zapisuje
+plik XLSX. Serial ma jeden wiersz. Eksport działa w jedną stronę.
+Ustawienia → O programie. Kliknij logo DamianPPD, aby wybrać własną ikonę.
+Prawym przyciskiem myszy przywrócisz oryginalne logo. Wybór jest lokalny.
+
+PRZENIESIENIE BIBLIOTEKI Z CINORY 0.5.0
+
+• W starej wersji wyeksportuj pełną kopię do pliku .cinora. Zachowaj oryginał.
+  Aplikacja używa swojego profilu i nie ma dostępu do stanu starej przeglądarki.
+• W nowej wersji naciśnij Ctrl+O i otwórz plik .cinora.
+• Ustawienia → Biblioteka → Filmy po zmianie folderu → Znajdź pliki. Wybierz folder
+  ze swoimi filmami. Powtórz dla innych dysków. Dopasowanie korzysta z nazwy
+  i rozmiaru. Przy kilku takich samych plikach wskaż właściwy plik po kliknięciu Odtwórz.
+• Sprawdź kilka tytułów i zapisz nową kopię przez Ctrl+Shift+S.
+  CINORA zapamiętuje lokalizacje. Po zmianie dysku może być potrzebne ich
+  ponowne wskazanie. Odłączone nagrania pozostają w katalogu.
+
+BIBLIOTEKA
+
+Przycisk Dodaj pozwala wybrać pliki albo katalog razem z podfolderami.
+Przeciąganie działa wyłącznie w polu na dole okna Dodaj. Możesz przesuwać
+nagłówki i zmieniać szerokości kolumn bez włączania importu.
+Dane demonstracyjne można wyłączyć w Ustawieniach → Ogólne. Ich parametry
+są przykładowe, a wszystkie tytuły odtwarzają ten sam krótki materiał.
+
+Serial nazwany np. Szron S02E03 - Ślad.mkv pojawi się wraz z innymi odcinkami
+jako jeden tytuł. Rozwiń serial, potem sezon. Sezon, numer odcinka i tytuł można
+poprawić w edytorze. Typy takie jak Dokument dodasz w Ustawieniach → Słowniki.
+W zakładce Kolekcje edytora wyszukaj nazwę serii i wpisz pozycję filmu w jej
+kolejności oglądania. Ten sam tytuł może mieć inne miejsce w każdej kolekcji.
+
+Pierwszy jest tytuł oryginalny. Jeśli go brakuje, w tym miejscu widać
+tytuł polski. Strzałki w pierwszym nagłówku tytułu zamieniają kolejność
+obu tytułów w tabeli i na karcie. Tę opcję znajdziesz też w Ustawieniach →
+Ogólne. ID można włączyć w sekcji Kolumny. Trafi na koniec tabeli.
+
+Ustawienia → Wygląd pozwalają wybrać układ karty. W szerokim ciemnym panelu
+przyciski są pod plakatem, a kadry pod danymi. W jasnym okładka jest na tle
+panoramy nad paskiem kadrów. Przeciągnij krawędź panelu lub powiększ go
+przyciskiem w prawym górnym rogu. Podwójna strzałka zwija panel. Program
+pamięta wielkość okna i szerokość panelu. F1 pokazuje skróty.
+
+Kliknij nazwę kolekcji nad okładką, żeby wybrać inną część. Liczba z plusem
+otwiera listę kolekcji filmu. Starsze kolekcje również mają ikonę dwóch okładek.
+Kreski oznaczają brakujące dane. Kliknij „Parametry techniczne” pod kartą,
+żeby rozwinąć lub zwinąć tabelę. Ścieżkę pliku zobaczysz w edytorze.
+
+STATYSTYKI
+
+Wybierz Całość, Filmy lub Seriale. Kliknij pasek na wykresie albo status
+oglądania, aby otworzyć listę pasujących tytułów. Gatunki, kraje i postęp
+dotyczą tytułów. Jakość i wersje językowe dotyczą poszczególnych filmów
+i odcinków. Jeden film może mieć np. lektora i napisy.
+
+PLIKI OBOK FILMU
+
+Dla filmu Film.mkv program zapisuje tylko okładkę Film.jpg.
+W menu z trzema kropkami wybierz „Zapisz okładkę obok filmu” lub włącz
+„Zapisuj okładkę obok filmu” w Ustawieniach → Ogólne. Ta druga opcja działa
+po zmianie okładki i zapisaniu edycji. CINORA zachowuje Twoje własne pliki.
+
+Tło i kadry są przechowywane w bazie. Program nadal odczytuje starsze pliki
+z końcówkami -poster, -fanart i -kadr-01 do -kadr-04 i nie usuwa ich z dysku.
+Obsługiwane grafiki to JPG, PNG i WebP do 10 MiB na plik. Jeśli w folderze
+jest jeden film, okładką może być również np. folder.jpg lub poster.jpg.
+Napisy Film.pl.srt mają pierwszeństwo przed Film.srt lub Film.vtt.
+Odtwarzacz odczytuje napisy UTF-8 i Windows-1250.
+
+Kliknięcie kadru otwiera podgląd. Kłódka chroni go przed ponownym losowaniem.
+
+Odtwarzanie i generowanie kadrów zależą od kodeków dostępnych w Electronie.
+Jeżeli nie ma obrazu lub dźwięku, wybierz w menu z trzema kropkami „Odtwórz
+w domyślnym odtwarzaczu”. Zewnętrzny program sam obsługuje postęp i napisy.
+„Pokaż plik w Eksploratorze” otwiera folder ze wskazanym nagraniem.
+
+OPISY, GRAFIKI I OCENY
+
+W Ustawieniach → Metadane wklej API Read Access Token z TMDB. Pozostaje w pamięci
+do zamknięcia lub odświeżenia aplikacji. W edytorze wybierz Pobierz dane, kliknij
+wynik i plakat. Zaznacz, które dane pobrać. Aby zastąpić tytuł odczytany z nazwy
+pliku, włącz „Zastąp wypełnione pola”. Kliknij „Zastosuj dane TMDB”, sprawdź
+formularz i zatwierdź przez „Zapisz”. Filmweb służy wyłącznie do otwierania strony
+w przeglądarce. Informacje techniczne pochodzą z nagrania.
+
+KOPIE I PRYWATNOŚĆ
+
+Sesja jest zapisywana lokalnie w profilu aplikacji. Ctrl+S zapisuje osobny plik.
+Ustawienia → Kopie pozwalają przywrócić kopię lub zmienić harmonogram.
+Pełna kopia zawiera też grafiki. Mała pomija obrazy. Pliki .cinora zawierają nazwy
+i ścieżki nagrań. Same nagrania i zewnętrzne napisy trzeba zachować osobno.
+
+DLA PROGRAMISTY
+
+desktop/ zawiera proces główny, dostęp do systemu i analizę MediaInfo.
+js/ i css/ zawierają interfejs. assets/ obejmuje grafiki, fonty, licencje i wideo.
+W środowisku Node.js 24 z npm użyj npm ci, a następnie npm start. Testy plików
+uruchamia npm test. npm run smoke sprawdza okno Electron w osobnym profilu
+z lokalnymi danymi testowymi, symulacją TMDB i wywołań powłoki Windows.
+npm run panels sprawdza ustawienia, szablony, eksport i kartę serialu.
+npm run cinema sprawdza widoki kart, kolumny, zapis ustawień i ilustracje.
+
+Inter · assets/fonts/OFL.txt
+MediaInfo.js · assets/MediaInfo-LICENSE.txt
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Lucide · assets/Lucide-LICENSE.txt
+flag-icons · assets/Flags-LICENSE.txt
+Natural Earth / world-atlas · assets/Map-LICENSE.txt
+SheetJS Community Edition · assets/SheetJS-LICENSE.txt
+FFmpeg 6.1.1 • opcjonalny składnik zewnętrzny, GPL
+https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1
+https://ffmpeg.org/legal.html

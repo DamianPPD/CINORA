@@ -1,0 +1,174 @@
+:root {
+  color-scheme: dark;
+  --bg: #111114;
+  --panel: #1a1a1e;
+  --accent: #ffa96e;
+  --gold: #ffaf77;
+  --gray: #b3b0b0;
+  --stroke: #ffffff19;
+  --tone: #fcf4ec;
+  --sheet: #151516;
+  --lift: #222226;
+  --muted: #b6b1ab;
+  --vivid: #ffa96e;
+  --border: #ffffff22;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f1e9;
+  --panel: #fffaf3;
+  --accent: #9f4517;
+  --gold: #ad4b16;
+  --gray: #716155;
+  --stroke: #5e463128;
+  --tone: #251910;
+  --sheet: #faf4ea;
+  --lift: #f2e8db;
+  --muted: #715e50;
+  --vivid: #b9541d;
+  --border: #51371938;
+  --lilac: #66469a;
+  --quiet: #726358;
+  --surface: #fffaf5;
+  --light: #453933;
+  --soft: #8840190d;
+}
+body {
+  color: var(--tone);
+  background: var(--bg);
+}
+#top {
+  gap: clamp(12px, 2.1vw, 36px);
+  padding-inline: clamp(12px, 1.75vw, 28px);
+}
+#top nav {
+  gap: clamp(12px, 1.6vw, 27px);
+  scrollbar-width: none;
+  overflow-x: auto;
+  min-width: 0;
+}
+#top .tools {
+  gap: 6px;
+  flex-shrink: 0;
+}
+#top .tools .icon {
+  width: 34px;
+}
+#top .tools .ico {
+  width: 19px;
+}
+#top .brand {
+  flex-shrink: 0;
+}
+@media (max-width: 1110px) {
+  #top nav b,
+  #top nav svg {
+    display: none;
+  }
+  #top nav button {
+    font-size: 0.84rem;
+  }
+  #top .brand {
+    font-size: 1rem;
+  }
+  #top .tools .primary span {
+    display: none;
+  }
+}
+:root[data-theme='light'] #top {
+  background: #fffcf7;
+}
+:root[data-theme='light'] :is(.brand, .aboutBrand) img {
+  filter: brightness(0.63) saturate(170%);
+}
+:root[data-theme='light'] :is(.primary, .primary:hover, .primary .ico) {
+  background: #241c16;
+  color: #fff9ed;
+  border-color: transparent;
+}
+:root[data-theme='light'] .primary .ico {
+  background: none;
+}
+:root[data-theme='light'] .primary:hover {
+  background: #783b1d;
+}
+:root[data-theme='light'] :is(.groupChip, .inGroup, .groupCards article strong, #memberships label) {
+  color: color-mix(in srgb, var(--ink, #694527) 56%, #291d15);
+}
+:root[data-theme='light']
+  :is(
+    .tileBookmark,
+    .tileArt b,
+    .tileArt .groupMark,
+    .pin,
+    .reveal,
+    #coverPreview button,
+    .backdropPreview span,
+    .groupHero span
+  ) {
+  color: #fff;
+  background: #1f1510d9;
+}
+:root[data-theme='light'] :is(.groupHero, .tileArt, #coverPreview) {
+  box-shadow: 0 2px 6px #48280e22;
+}
+:root[data-theme='light'] .groupNumber {
+  color: #74350f !important;
+}
+:root[data-theme='light'] tbody tr.selected {
+  background: #f7dfca;
+}
+:root[data-theme='light'] .heading h1,
+:root[data-theme='light'] .dashHead h1 {
+  font-family: Georgia, serif;
+}
+:root[data-theme='light'] :is(#screen, #lightbox, .posterView) {
+  color-scheme: dark;
+  color: #fff;
+  --accent: #ffa66b;
+  --gray: #babac7;
+}
+#screen {
+  background: #050505;
+  color: #fff;
+}
+#toast {
+  color: var(--tone);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 5px 25px #0002;
+}
+#results .groupCell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+#results .groupCell .groupChip {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  justify-content: start;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.groupCell small {
+  color: var(--muted);
+}
+.groupMark {
+  position: absolute;
+  inset: auto auto 9px 9px;
+  display: grid;
+  place-items: center;
+  background: #111b;
+  color: white;
+  padding: 5px;
+  border-radius: 6px;
+}
+.groupMark .ico {
+  width: 15px;
+  height: 15px;
+}
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,31 @@
+# Zależności, narzędzia i wyniki kompilacji
+node_modules/
+dist/
+out/
+coverage/
+*.log
+*.zip
+*.exe
+
+# Lokalny profil, kopie biblioteki i dane dostępowe
+*.cinora
+*.sqlite*
+*.db
+*.db-*
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+.npmrc
+userData/
+backups/
+**/Cache/
+**/GPUCache/
+
+# System i edytory
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

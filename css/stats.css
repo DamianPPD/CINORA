@@ -1,0 +1,275 @@
+.statsPage {
+  --orange: light-dark(#b85017, #ffac74);
+  --mint: light-dark(#147964, #60d5b2);
+  --violet: light-dark(#7250bf, #b098ff);
+  --blue: light-dark(#276cb0, #72b5ff);
+  --rose: light-dark(#bd4269, #fc8ca5);
+  --track: light-dark(#ece5db, #313239);
+  --ink: var(--orange);
+  --surface: light-dark(#fffcf7, #1a1b20);
+  --g: clamp(12px, 1.12vw, 20px);
+  --in: clamp(15px, 1.5vw, 25px);
+  max-width: 1640px;
+  margin: 0 auto;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.statsPage .orange {
+  --ink: var(--orange);
+}
+.statsPage .mint {
+  --ink: var(--mint);
+}
+.statsPage .violet {
+  --ink: var(--violet);
+}
+.statsPage .blue {
+  --ink: var(--blue);
+}
+.statsPage .rose {
+  --ink: var(--rose);
+}
+.statsPage .slate {
+  --ink: light-dark(#aea290, #565d70);
+}
+.statsPage .dashHead {
+  margin-bottom: var(--in);
+}
+.statsPage .tabs {
+  padding: 4px;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+}
+.statsPage .tabs button {
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  border: 0;
+  border-radius: 7px;
+  color: var(--gray);
+}
+.statsPage .tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-weight: 650;
+}
+.statTotals,
+.statPanel {
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  min-width: 0;
+  padding: var(--in);
+  box-shadow: 0 2px 6px #00000005;
+}
+.statTotals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 1.24fr 1.7fr;
+  padding-inline: 0;
+}
+.statTotals > div {
+  padding-inline: var(--in);
+  border-right: 1px solid var(--stroke);
+}
+.statTotals > div:last-child {
+  border: 0;
+}
+.statTotals span,
+.statsPage h2,
+.watchLegend button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.statTotals span {
+  font-size: 0.89rem;
+  color: var(--gray);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.statsPage .ico {
+  color: var(--ink);
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
+  flex: none;
+}
+.statTotals strong {
+  display: block;
+  font-size: clamp(21px, 1.86vw, 32px);
+  letter-spacing: -0.04em;
+  margin-top: 12px;
+  line-height: 1.1;
+}
+.statTotals > div:nth-last-child(-n + 2) strong {
+  font-size: clamp(19px, 1.64vw, 28px);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.statsPage h2 {
+  color: var(--tone);
+  letter-spacing: -0.025em;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  margin: 0;
+}
+.statCharts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g);
+}
+.statCharts h2 .ico {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 9px;
+  padding: 7px;
+  width: 34px;
+  height: 34px;
+}
+.statCharts h2 {
+  margin-bottom: 12px;
+}
+.watchPanel {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  margin-block: var(--g);
+}
+.watchLegend {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 36px);
+  justify-content: flex-end;
+}
+.watchLegend button {
+  gap: 7px;
+  font-size: 0.89rem;
+  white-space: nowrap;
+  padding: 3px 0;
+}
+.watchLegend button:hover {
+  color: var(--accent);
+}
+.watchLegend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.watchLegend b {
+  margin-left: 3px;
+}
+.statsPage small {
+  font-size: 0.84rem;
+  color: var(--gray);
+}
+.watchTrack {
+  grid-column: 1/-1;
+  display: flex;
+  background: var(--track);
+  height: 11px;
+  overflow: hidden;
+  border-radius: 99px;
+}
+.watchTrack button {
+  padding: 0;
+  background: var(--ink);
+  border-radius: 0;
+}
+.watchTrack button:hover {
+  filter: brightness(1.16);
+}
+.watchTrack button + button {
+  box-shadow: inset 2px 0 var(--surface);
+}
+.distribution {
+  max-height: calc(6 * 35px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-gutter: stable;
+  margin-inline: -7px;
+}
+.distribution button {
+  width: 100%;
+  height: 35px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(90px, 25%) 1fr 44px 48px;
+  gap: 10px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--tone);
+  font-size: 0.92rem;
+  text-align: right;
+}
+.distribution button span {
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.distribution button:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.distribution button:hover span {
+  color: var(--ink);
+}
+.distribution i {
+  height: 8px;
+  background: var(--track);
+  border-radius: 8px;
+}
+.distribution em {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 77%, var(--surface)), var(--ink));
+}
+.statNote,
+.statEmpty {
+  color: var(--gray);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin-top: var(--g);
+}
+.statEmpty {
+  padding-left: 8px;
+}
+@media (max-width: 1110px) {
+  .statTotals {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 20px;
+  }
+  .statTotals > div:last-child {
+    grid-column: span 2;
+  }
+  .statTotals > div:nth-child(4) {
+    border: none;
+  }
+  .distribution button {
+    grid-template-columns: minmax(88px, 29%) 1fr 34px 42px;
+    gap: 6px;
+  }
+  .watchPanel {
+    grid-template-columns: 1fr;
+  }
+  .watchLegend {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 760px) {
+  .statCharts {
+    grid-template-columns: 1fr;
+  }
+  .watchLegend {
+    flex-wrap: wrap;
+  }
+  .statTotals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .statTotals > div:nth-child(even) {
+    border: 0;
+  }
+}
